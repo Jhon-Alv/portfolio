@@ -1,0 +1,118 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { homePath, ui, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+const home = homePath(lang);
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-copy">© {year} Jhon Alvarado Espejo</p>
+
+    <div class="footer-links">
+      <a
+        class="footer-icon"
+        href={site.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`GitHub (${t.contact.externalAria})`}
+      >
+        <Icon name="github" size={15} />
+      </a>
+      <a
+        class="footer-icon"
+        href={site.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`LinkedIn (${t.contact.externalAria})`}
+      >
+        <Icon name="linkedin" size={15} />
+      </a>
+      <a class="footer-top" href={`${home}#inicio`}>
+        {t.footer.backToTop}
+        <Icon name="arrow-up" size={14} />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: clamp(56px, 8vw, 96px);
+    padding: 26px 0 34px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+
+  .footer-copy {
+    color: var(--muted);
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--muted-2);
+    transition:
+      color 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .footer-icon:hover {
+    border-color: var(--border-pink);
+    background: var(--pink-soft);
+    color: var(--text-strong);
+  }
+
+  .footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--muted-2);
+    font-size: 0.68rem;
+    transition:
+      color 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .footer-top:hover {
+    border-color: var(--border-pink);
+    background: var(--pink-soft);
+    color: var(--text-strong);
+  }
+</style>

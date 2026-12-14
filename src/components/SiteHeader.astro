@@ -1,0 +1,398 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { ui, sectionIds, homePath, type Lang, type SectionId } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  altHref: string;
+  isHome?: boolean;
+  activeSection?: SectionId;
+}
+
+const { lang, altHref, isHome = false, activeSection = 'inicio' } = Astro.props;
+const t = ui[lang];
+const home = homePath(lang);
+const sectionHref = (id: SectionId) => (isHome ? `#${id}` : `${home}#${id}`);
+---
+
+<header class="site-header" data-header>
+  <div class="container header-inner">
+    <a class="brand" href={home}>
+      <span class="brand-name">Jhon Alvarado Espejo</span>
+      <span class="sr-only"> · {t.nav.inicio}</span>
+    </a>
+
+    <nav class="nav" aria-label={t.nav.label}>
+      {
+        sectionIds.map((id) => (
+          <a
+            href={sectionHref(id)}
+            class:list={['nav-link', { 'is-active': id === activeSection }]}
+            data-nav={id}
+            aria-current={id === activeSection ? (isHome ? 'location' : 'page') : undefined}
+          >
+            {t.nav[id]}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="actions">
+      <button
+        type="button"
+        class="icon-btn theme-toggle"
+        data-theme-toggle
+        data-label-light={t.header.toLight}
+        data-label-dark={t.header.toDark}
+        aria-label={t.header.toLight}
+        aria-pressed="false"
+      >
+        <span class="theme-sun" aria-hidden="true"><Icon name="sun" size={16} /></span>
+        <span class="theme-moon" aria-hidden="true"><Icon name="moon" size={16} /></span>
+      </button>
+
+      <div class="lang" role="group" aria-label={t.header.language}>
+        {
+          lang === 'es' ? (
+            <span class="is-active" lang="es" aria-current="true">ES</span>
+          ) : (
+            <a href={altHref} hreflang="es" lang="es">ES</a>
+          )
+        }
+        <span class="lang-sep" aria-hidden="true">/</span>
+        {
+          lang === 'en' ? (
+            <span class="is-active" lang="en" aria-current="true">EN</span>
+          ) : (
+            <a href={altHref} hreflang="en" lang="en">EN</a>
+          )
+        }
+      </div>
+
+      <button type="button" class="palette-btn" data-palette-open aria-haspopup="dialog">
+        <span class="sr-only">{t.header.openPalette}</span>
+        <span class="kbd-key" aria-hidden="true">Ctrl</span><span aria-hidden="true">K</span>
+      </button>
+
+      <a
+        class="icon-btn icon-btn--github"
+        href={site.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t.header.github}
+      >
+        <Icon name="github" size={16} />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  if (themeToggle) {
+    const root = document.documentElement;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+    const syncThemeUi = () => {
+      const isLight = root.dataset.theme === 'light';
+      const label = isLight ? themeToggle.dataset.labelDark : themeToggle.dataset.labelLight;
+      if (label) themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('aria-pressed', String(isLight));
+      if (meta) meta.content = isLight ? '#f6f4f1' : '#0f0f18';
+    };
+
+    syncThemeUi();
+
+    themeToggle.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        /* Sin almacenamiento: el cambio aplica solo a esta página. */
+      }
+      syncThemeUi();
+    });
+  }
+
+  const header = document.querySelector<HTMLElement>('[data-header]');
+
+  if (header && document.body.dataset.page === 'home') {
+    const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('[data-nav]'));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'));
+
+    const setActive = (id: string) => {
+      links.forEach((link) => {
+        const active = link.dataset.nav === id;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    if (sections.length) {
+      let frame = 0;
+      const compute = () => {
+        frame = 0;
+        const headerBottom = header.getBoundingClientRect().bottom;
+        let current = sections[0].id;
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= headerBottom + 130) current = section.id;
+        }
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+        if (atBottom) current = sections[sections.length - 1].id;
+        setActive(current);
+      };
+      const onScroll = () => {
+        if (!frame) frame = window.requestAnimationFrame(compute);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      compute();
+    }
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(135%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--header-h);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--text-strong);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline: auto;
+  }
+
+  .nav-link {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    font-size: 0.89rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .nav-link:hover {
+    background: var(--hover-soft);
+    color: var(--text-strong);
+  }
+
+  .nav-link.is-active {
+    background: var(--hover-strong);
+    color: var(--text-strong);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--control-bg);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+
+  .lang a {
+    color: var(--muted);
+    transition: color 0.18s ease;
+  }
+
+  .lang a:hover {
+    color: var(--text-strong);
+  }
+
+  .lang .is-active {
+    color: var(--pink);
+    font-weight: 700;
+  }
+
+  .lang-sep {
+    opacity: 0.35;
+  }
+
+  .palette-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--control-bg);
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .palette-btn:hover {
+    border-color: var(--border-pink);
+    background: var(--pink-soft);
+    color: var(--text-strong);
+  }
+
+  .kbd-key {
+    color: var(--pink);
+    font-weight: 700;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--control-bg);
+    color: var(--muted-2);
+    transition:
+      color 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--hover-soft);
+    color: var(--text-strong);
+  }
+
+  .theme-sun,
+  .theme-moon {
+    display: inline-flex;
+  }
+
+  .theme-moon {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .theme-sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .theme-moon {
+    display: inline-flex;
+  }
+
+  @media (max-width: 920px) {
+    .header-inner {
+      gap: 10px;
+    }
+
+    .nav-link {
+      padding: 7px 9px;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .header-inner {
+      flex-wrap: wrap;
+      height: auto;
+      padding: 9px 0 7px;
+      row-gap: 6px;
+      column-gap: 10px;
+    }
+
+    .brand {
+      order: 1;
+    }
+
+    .actions {
+      order: 2;
+      margin-left: auto;
+    }
+
+    .nav {
+      order: 3;
+      flex: 1 0 100%;
+      justify-content: flex-start;
+      margin: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      padding: 5px 11px;
+      font-size: 0.83rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .icon-btn--github {
+      display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .brand-name {
+      font-size: 0.86rem;
+    }
+
+    .actions {
+      gap: 6px;
+    }
+
+    .lang {
+      padding: 0 7px;
+    }
+
+    .palette-btn {
+      padding: 0 8px;
+    }
+  }
+</style>

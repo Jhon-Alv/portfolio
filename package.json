@@ -1,0 +1,32 @@
+{
+  "name": "jhon-alv-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portafolio personal de Jhon Alvarado Espejo - Software Engineer",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "og": "node scripts/generate-og.mjs",
+    "test": "node tests/smoke.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0",
+    "typescript": "^6.0.0"
+  }
+}

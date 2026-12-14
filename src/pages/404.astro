@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { homePath, ui } from '../data/i18n';
+import { withBase } from '../data/site';
+
+const t = ui.es.notFound;
+---
+
+<BaseLayout
+  lang="es"
+  title="404 · Página no encontrada · Jhon Alvarado Espejo"
+  description={t.text}
+  canonical={withBase('/404/')}
+  altPath={homePath('en')}
+  noindex={true}
+  activeSection="inicio"
+>
+  <div class="container notfound-wrap">
+    <div class="card notfound-card">
+      <p class="nf-code" aria-hidden="true">404</p>
+      <h1 class="nf-title">{t.heading}</h1>
+      <p class="nf-other" lang="en">{t.otherLang}</p>
+      <p class="nf-text">{t.text}</p>
+
+      <div class="nf-actions">
+        <a class="btn btn--primary" href={homePath('es')}>
+          <Icon name="terminal" size={16} />
+          {t.home}
+        </a>
+        <a class="btn btn--ghost" href={homePath('en')} lang="en">{t.homeOther}</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound-wrap {
+    padding-top: clamp(28px, 6vw, 64px);
+  }
+
+  .notfound-card {
+    max-width: 740px;
+    margin-inline: auto;
+    padding: clamp(26px, 4.4vw, 46px);
+    border-radius: var(--radius-lg);
+  }
+
+  .nf-code {
+    color: transparent;
+    font-family: var(--font-mono);
+    font-size: clamp(4.6rem, 13vw, 7.2rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    -webkit-text-stroke: 1.5px var(--pink);
+    text-stroke: 1.5px var(--pink);
+    user-select: none;
+  }
+
+  .nf-title {
+    margin-top: 18px;
+    color: var(--text-strong);
+    font-size: clamp(1.7rem, 3.6vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .nf-other {
+    margin-top: 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .nf-text {
+    max-width: 52ch;
+    margin-top: 14px;
+    color: var(--muted-2);
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+</style>

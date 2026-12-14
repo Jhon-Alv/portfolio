@@ -1,0 +1,231 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import TechIcon from './TechIcon.astro';
+import ProjectMedia from './ProjectMedia.astro';
+import { categories, projectPath, ui, type Lang } from '../data/i18n';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const data = project.data;
+const slug = project.id.replace(/^(es|en)\//, '');
+const t = ui[lang];
+const href = projectPath(lang, slug);
+const visibleStack = data.stack.slice(0, 4);
+const extraStack = data.stack.length - visibleStack.length;
+const confidentialLabel = data.anonymized
+  ? t.projects.confidentialBadge
+  : t.projects.corporateBadge;
+---
+
+<article class="card project-card" data-project-card data-category={data.category}>
+  <div class="project-media">
+    <ProjectMedia cover={data.cover} />
+  </div>
+
+  <div class="project-body">
+    <div class="project-badges">
+      <span class="badge" data-cat={data.category}>{categories[lang][data.category]}</span>
+      {
+        data.confidential && (
+          <span class="badge badge--confidential">{confidentialLabel}</span>
+        )
+      }
+    </div>
+
+    <h3 class="project-title">
+      <a href={href}>{data.title}</a>
+    </h3>
+
+    <p class="project-tagline">{data.tagline}</p>
+
+    <ul class="chips project-stack" aria-label={t.projects.stackAria}>
+      {
+        visibleStack.map((item) => (
+          <li class="chip">
+            <TechIcon name={item} size={14} />
+            {item}
+          </li>
+        ))
+      }
+      {extraStack > 0 && <li class="chip chip--more">+{extraStack}</li>}
+    </ul>
+
+    <div class="project-foot">
+      <span class="project-link" aria-hidden="true">
+        {t.projects.viewProject}
+        <Icon name="arrow-up-right" size={15} />
+      </span>
+      {
+        data.repo && (
+          <a
+            class="project-repo"
+            href={data.repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${t.projects.repoAria} ${data.title} (${t.contact.externalAria})`}
+          >
+            <Icon name="github" size={15} />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    transition:
+      border-color 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out),
+      transform 0.25s var(--ease-out);
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    border-color: var(--border-pink);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-3px);
+  }
+
+  .project-media {
+    overflow: hidden;
+  }
+
+  .project-media :global(.pmedia svg),
+  .project-media :global(.pmedia-img),
+  .project-media :global(.us-logo) {
+    transition: transform 0.55s var(--ease-out);
+  }
+
+  .project-card:hover .project-media :global(.pmedia svg),
+  .project-card:hover .project-media :global(.pmedia-img),
+  .project-card:hover .project-media :global(.us-logo) {
+    transform: scale(1.025);
+  }
+
+  .project-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 17px 18px 16px;
+  }
+
+  .project-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .project-title {
+    color: var(--text-strong);
+    font-size: 1.09rem;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.28;
+    text-wrap: balance;
+  }
+
+  .project-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-lg);
+  }
+
+  .project-title a:focus-visible {
+    outline: none;
+  }
+
+  .project-title a:focus-visible::after {
+    outline: 2px solid var(--cyan);
+    outline-offset: -2px;
+  }
+
+  .project-tagline {
+    margin-top: 7px;
+    color: var(--muted-2);
+    font-size: 0.875rem;
+    line-height: 1.58;
+  }
+
+  .project-stack {
+    gap: 6px;
+    margin-top: 13px;
+  }
+
+  .project-stack .chip {
+    gap: 5px;
+    padding: 4px 8px 4px 6px;
+    font-size: 0.72rem;
+    border-radius: 8px;
+  }
+
+  .chip--more {
+    padding-inline: 8px !important;
+    border-style: dashed;
+    color: var(--muted);
+  }
+
+  .project-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--pink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    transition:
+      gap 0.2s var(--ease-out),
+      color 0.18s ease;
+  }
+
+  .project-card:hover .project-link {
+    gap: 9px;
+    color: var(--pink-strong);
+  }
+
+  .project-repo {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--muted-2);
+    transition:
+      color 0.18s ease,
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .project-repo:hover {
+    border-color: var(--border-pink);
+    background: var(--pink-soft);
+    color: var(--text-strong);
+  }
+</style>

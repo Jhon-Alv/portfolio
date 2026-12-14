@@ -1,0 +1,138 @@
+---
+import Icon from './Icon.astro';
+import { focusAreas } from '../data/experience';
+import { ui, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<section id="sobre-mi" class="section" aria-labelledby="about-title">
+  <div class="section-head">
+    <h2 id="about-title">{t.about.title}</h2>
+    <p>{t.about.desc}</p>
+  </div>
+
+  <div class="card about-card">
+    <div class="about-grid">
+      <div class="about-bio">
+        <p>{t.about.p1}</p>
+        <p>{t.about.p2}</p>
+      </div>
+
+      <ul class="about-focus">
+        {
+          focusAreas.map((area) => (
+            <li data-accent={area.accent}>
+              <span class="focus-icon" aria-hidden="true">
+                <Icon name={area.icon} size={18} />
+              </span>
+              <div>
+                <h3>{area.title[lang]}</h3>
+                <p>{area.text[lang]}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-card {
+    padding: 28px clamp(20px, 3.2vw, 34px);
+    border-radius: var(--radius-lg);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+  }
+
+  .about-bio p {
+    max-width: 62ch;
+    color: var(--muted-2);
+    font-size: 0.97rem;
+    line-height: 1.72;
+  }
+
+  .about-bio p + p {
+    margin-top: 14px;
+  }
+
+  .about-focus {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .about-focus li {
+    --accent: var(--pink);
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--panel-soft-bg);
+  }
+
+  .about-focus li[data-accent='green'] {
+    --accent: var(--green);
+  }
+
+  .about-focus li[data-accent='mauve'] {
+    --accent: var(--mauve);
+  }
+
+  .focus-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
+    color: var(--accent);
+  }
+
+  .about-focus h3 {
+    color: var(--text-strong);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+
+  .about-focus p {
+    margin-top: 3px;
+    color: var(--muted-2);
+    font-size: 0.84rem;
+    line-height: 1.56;
+  }
+
+  @media (max-width: 900px) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .about-card {
+      padding: 20px 18px;
+    }
+
+    .about-bio p {
+      font-size: 0.93rem;
+    }
+  }
+</style>

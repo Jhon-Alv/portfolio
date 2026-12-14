@@ -1,0 +1,555 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import TechIcon from './TechIcon.astro';
+import ProjectMedia from './ProjectMedia.astro';
+import { categories, homePath, projectPath, ui, type Lang } from '../data/i18n';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const data = entry.data;
+const t = ui[lang];
+const tp = t.project;
+const slug = entry.id.replace(/^(es|en)\//, '');
+const otherLang: Lang = lang === 'es' ? 'en' : 'es';
+const homeHref = homePath(lang);
+
+const all = (await getCollection('projects'))
+  .filter((item) => item.id.startsWith(`${lang}/`))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const index = all.findIndex((item) => item.id === entry.id);
+const total = all.length;
+const prev = all[(index - 1 + total) % total];
+const next = all[(index + 1) % total];
+const others = all.filter((item) => item.id !== entry.id);
+
+const { Content } = await render(entry);
+
+const slugOf = (item: CollectionEntry<'projects'>) => item.id.replace(/^(es|en)\//, '');
+const pageTitle = `${data.title} · Jhon Alvarado Espejo`;
+const pagerLabel = lang === 'es' ? 'Navegación entre proyectos' : 'Project navigation';
+const confidentialLabel = data.anonymized ? t.projects.confidentialBadge : t.projects.corporateBadge;
+const noteTitle = data.anonymized ? tp.confidentialTitle : tp.corporateTitle;
+const noteText = data.anonymized ? tp.confidentialText : tp.corporateText;
+---
+
+<BaseLayout
+  lang={lang}
+  title={pageTitle}
+  description={data.tagline}
+  canonical={projectPath(lang, slug)}
+  altPath={projectPath(otherLang, slug)}
+  type="article"
+  activeSection="proyectos"
+>
+  <div class="container project-page">
+    <a class="back-link" href={`${homeHref}#proyectos`}>
+      <Icon name="arrow-left" size={16} />
+      {tp.back}
+    </a>
+
+    <div class="project-layout">
+      <article class="project-main">
+        <div class="article-badges">
+          <span class="badge" data-cat={data.category}>{categories[lang][data.category]}</span>
+          {data.confidential && <span class="badge badge--confidential">{confidentialLabel}</span>}
+          <span class="badge">{data.year}</span>
+        </div>
+
+        <h1 class="article-title">{data.title}</h1>
+        <p class="article-tagline">{data.tagline}</p>
+
+        <div class="article-cover card">
+          <ProjectMedia cover={data.cover} />
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+      </article>
+
+      <aside class="project-aside" aria-label={tp.detailsTitle}>
+        <div class="card sheet-card">
+          <h2 class="aside-title">{tp.detailsTitle}</h2>
+          <dl class="sheet">
+            <div>
+              <dt>{tp.role}</dt>
+              <dd>{data.role}</dd>
+            </div>
+            <div>
+              <dt>{tp.year}</dt>
+              <dd>{data.year}</dd>
+            </div>
+            <div>
+              <dt>{tp.category}</dt>
+              <dd>{categories[lang][data.category]}</dd>
+            </div>
+          </dl>
+
+          <div class="sheet-block">
+            <p class="sheet-label">{tp.stack}</p>
+            <ul class="chips sheet-stack">
+              {
+                data.stack.map((item) => (
+                  <li class="chip">
+                    <TechIcon name={item} size={14} />
+                    {item}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="sheet-block">
+            <p class="sheet-label">{tp.links}</p>
+            {
+              data.repo ? (
+                <a
+                  class="btn btn--primary btn--block"
+                  href={data.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${tp.repo} — ${data.title} (${t.contact.externalAria})`}
+                >
+                  <Icon name="github" size={16} />
+                  {tp.repo}
+                  <Icon name="arrow-up-right" size={15} />
+                </a>
+              ) : data.confidential ? (
+                <div class="confidential-note">
+                  <p class="cn-title">
+                    <Icon name="layers" size={14} />
+                    {noteTitle}
+                  </p>
+                  <p>{noteText}</p>
+                </div>
+              ) : null
+            }
+          </div>
+        </div>
+
+        <div class="card more-card">
+          <h2 class="aside-title">{tp.otherProjects}</h2>
+          <ul class="more-list">
+            {
+              others.map((item) => (
+                <li>
+                  <a href={projectPath(lang, slugOf(item))}>
+                    <span class="ml-title">{item.data.title}</span>
+                    <span class="ml-meta">
+                      {String(item.data.order).padStart(2, '0')} · {categories[lang][item.data.category]}
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="project-pager" aria-label={pagerLabel}>
+      <a class="pager-link pager-prev" href={projectPath(lang, slugOf(prev))} rel="prev">
+        <span class="pager-dir"><Icon name="arrow-left" size={15} /> {tp.prev}</span>
+        <span class="pager-title">{prev.data.title}</span>
+      </a>
+      <a class="pager-link pager-next" href={projectPath(lang, slugOf(next))} rel="next">
+        <span class="pager-dir">{tp.next} <Icon name="arrow-right" size={15} /></span>
+        <span class="pager-title">{next.data.title}</span>
+      </a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .project-page {
+    padding-top: 24px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    transition: color 0.18s ease;
+  }
+
+  .back-link:hover {
+    color: var(--pink);
+  }
+
+  .project-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .project-main {
+    min-width: 0;
+  }
+
+  .article-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .article-title {
+    color: var(--text-strong);
+    font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+    font-weight: 700;
+    letter-spacing: -0.036em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .article-tagline {
+    max-width: 62ch;
+    margin-top: 12px;
+    color: var(--muted-2);
+    font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+    line-height: 1.6;
+  }
+
+  .article-cover {
+    margin-top: 24px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Markdown body */
+  .prose {
+    max-width: 70ch;
+    margin-top: 28px;
+  }
+
+  .prose :global(h2) {
+    margin-top: 30px;
+    margin-bottom: 10px;
+    color: var(--text-strong);
+    font-size: 1.24rem;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.25;
+    scroll-margin-top: var(--header-offset);
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(p) {
+    color: var(--muted-2);
+    font-size: 0.96rem;
+    line-height: 1.72;
+  }
+
+  .prose :global(p + p) {
+    margin-top: 12px;
+  }
+
+  .prose :global(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+    list-style: none;
+  }
+
+  .prose :global(ul li) {
+    position: relative;
+    padding-left: 18px;
+    color: var(--muted-2);
+    font-size: 0.94rem;
+    line-height: 1.66;
+  }
+
+  .prose :global(ul li::before) {
+    content: '›';
+    position: absolute;
+    top: -1px;
+    left: 2px;
+    color: var(--pink);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .prose :global(strong) {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+
+  .prose :global(code) {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .prose :global(blockquote) {
+    margin-top: 22px;
+    padding: 14px 16px;
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius-sm);
+    background: var(--warn-bg);
+    color: var(--warn-body);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .prose :global(blockquote p) {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .prose :global(blockquote p + p) {
+    margin-top: 8px;
+  }
+
+  .prose :global(blockquote strong) {
+    color: var(--warn-strong);
+  }
+
+  /* Sidebar */
+  .project-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .sheet-card {
+    padding: 20px 20px 20px;
+    border-radius: var(--radius-lg);
+  }
+
+  .aside-title {
+    margin-bottom: 14px;
+    color: var(--text-strong);
+    font-size: 0.93rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .sheet {
+    display: grid;
+    gap: 11px;
+    margin: 0;
+  }
+
+  .sheet > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .sheet dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+
+  .sheet dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .sheet-block {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .sheet-label {
+    margin-bottom: 9px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+
+  .sheet-stack {
+    gap: 6px;
+  }
+
+  .sheet-stack .chip {
+    gap: 5px;
+    padding: 4px 8px 4px 6px;
+    font-size: 0.7rem;
+    border-radius: 8px;
+  }
+
+  .btn--block {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .confidential-note {
+    padding: 12px 13px;
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius-sm);
+    background: var(--warn-bg);
+  }
+
+  .cn-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    color: var(--warn-text);
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .confidential-note p:last-child {
+    color: var(--warn-body);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .more-card {
+    padding: 16px 10px 10px;
+    border-radius: var(--radius-lg);
+  }
+
+  .more-card .aside-title {
+    padding: 0 8px 6px;
+  }
+
+  .more-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .more-list li + li {
+    border-top: 1px solid var(--divider);
+  }
+
+  .more-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 8px;
+    border-radius: 10px;
+    transition: background-color 0.18s ease;
+  }
+
+  .more-list a:hover {
+    background: var(--hover-soft);
+  }
+
+  .ml-title {
+    color: var(--text-strong);
+    font-size: 0.87rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .more-list a:hover .ml-title {
+    color: var(--pink);
+  }
+
+  .ml-meta {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+
+  .project-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--control-bg);
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .pager-link:hover {
+    border-color: var(--border-pink);
+    background: var(--pink-soft);
+  }
+
+  .pager-next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .pager-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .pager-title {
+    color: var(--text-strong);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 960px) {
+    .project-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-aside {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .project-page {
+      padding-top: 18px;
+    }
+
+    .project-aside {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pager-next {
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
+</style>

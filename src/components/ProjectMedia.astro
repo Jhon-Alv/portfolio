@@ -1,0 +1,25 @@
+---
+import TechCover from './TechCover.astro';
+
+export type CoverKey = 'roomiohub' | 'urbansoul' | 'rag' | 'drones' | 'finance' | 'azure';
+
+interface Props {
+  cover: CoverKey;
+  class?: string;
+}
+
+const { cover, class: className = '' } = Astro.props;
+---
+
+<div class:list={['pmedia', className]}>
+  <TechCover variant={cover} />
+</div>
+
+<style>
+  .pmedia {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--cover-bg);
+  }
+</style>

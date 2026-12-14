@@ -1,0 +1,286 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { ui, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const rows = [
+  {
+    key: t.contact.labels.email,
+    value: site.email,
+    href: `mailto:${site.email}?subject=${encodeURIComponent(t.contact.mailSubject)}`,
+    icon: 'mail' as const,
+    accent: 'pink',
+    external: false,
+  },
+  {
+    key: t.contact.labels.whatsapp,
+    value: site.phoneDisplay,
+    href: site.whatsapp,
+    icon: 'whatsapp' as const,
+    accent: 'green',
+    external: true,
+  },
+  {
+    key: t.contact.labels.linkedin,
+    value: '/in/jhon-williams-alvarado-espejo',
+    href: site.linkedin,
+    icon: 'linkedin' as const,
+    accent: 'blue',
+    external: true,
+  },
+  {
+    key: t.contact.labels.github,
+    value: site.githubHandle,
+    href: site.github,
+    icon: 'github' as const,
+    accent: 'mauve',
+    external: true,
+  },
+];
+---
+
+<section id="contacto" class="section" aria-labelledby="contact-title">
+  <div class="section-head">
+    <h2 id="contact-title">{t.contact.title}</h2>
+    <p>{t.contact.desc}</p>
+  </div>
+
+  <div class="card contact-card">
+    <div class="contact-grid">
+      <div class="contact-cta">
+        <h3 class="contact-statement">{t.contact.statement}</h3>
+        <p class="contact-text">{t.contact.text}</p>
+        <div class="contact-actions">
+          <a
+            class="btn btn--primary"
+            href={`mailto:${site.email}?subject=${encodeURIComponent(t.contact.mailSubject)}`}
+          >
+            <Icon name="mail" size={17} />
+            {t.contact.sendEmail}
+          </a>
+          <button
+            type="button"
+            class="btn btn--ghost"
+            data-copy-email
+            data-email={site.email}
+            data-label-copied={t.contact.copied}
+          >
+            <span class="copy-icon" aria-hidden="true">
+              <span class="icon-copy"><Icon name="copy" size={16} /></span>
+              <span class="icon-check"><Icon name="check" size={16} /></span>
+            </span>
+            <span class="copy-label" aria-live="polite">{t.contact.copyEmail}</span>
+          </button>
+        </div>
+      </div>
+
+      <ul class="contact-list">
+        {
+          rows.map((row) => (
+            <li class="contact-row" style={`--row-accent: var(--${row.accent})`}>
+              <a
+                href={row.href}
+                target={row.external ? '_blank' : undefined}
+                rel={row.external ? 'noopener noreferrer' : undefined}
+                aria-label={row.external ? `${row.key}: ${row.value} (${t.contact.externalAria})` : `${row.key}: ${row.value}`}
+              >
+                <span class="row-icon" aria-hidden="true">
+                  <Icon name={row.icon} size={17} />
+                </span>
+                <span class="row-key">{row.key}</span>
+                <span class="row-value">{row.value}</span>
+                <span class="row-arrow" aria-hidden="true">
+                  <Icon name="arrow-up-right" size={15} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-card {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(24px, 3.4vw, 38px);
+    border-radius: var(--radius-lg);
+  }
+
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    top: -160px;
+    right: -120px;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(closest-side, var(--glow-soft), transparent 72%);
+    pointer-events: none;
+  }
+
+  .contact-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 28px 44px;
+    align-items: center;
+  }
+
+  .contact-statement {
+    max-width: 14ch;
+    color: var(--text-strong);
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.038em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .contact-text {
+    margin-top: 14px;
+    max-width: 44ch;
+    color: var(--muted-2);
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .contact-row + .contact-row {
+    border-top: 1px solid var(--divider);
+  }
+
+  .contact-row a {
+    display: grid;
+    grid-template-columns: 32px 88px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    transition: background-color 0.18s ease;
+  }
+
+  .contact-row a:hover {
+    background: var(--hover-soft);
+  }
+
+  .row-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid color-mix(in srgb, var(--row-accent) 26%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--row-accent) 9%, transparent);
+    color: var(--row-accent);
+  }
+
+  .row-key {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+
+  .row-value {
+    min-width: 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    transition: color 0.18s ease;
+  }
+
+  .contact-row a:hover .row-value {
+    color: var(--text-strong);
+  }
+
+  .row-arrow {
+    display: inline-flex;
+    color: var(--muted);
+    opacity: 0.7;
+    transition:
+      color 0.18s ease,
+      opacity 0.18s ease,
+      transform 0.18s var(--ease-out);
+  }
+
+  .contact-row a:hover .row-arrow {
+    color: var(--pink);
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+
+  @media (max-width: 920px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .contact-statement {
+      max-width: 18ch;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .contact-card {
+      padding: 20px 18px;
+    }
+
+    .contact-row a {
+      grid-template-columns: 30px minmax(0, 1fr) 18px;
+      grid-template-areas:
+        'icon key arrow'
+        'icon value arrow';
+      column-gap: 10px;
+      row-gap: 0;
+      padding: 10px 4px;
+    }
+
+    .row-icon {
+      grid-area: icon;
+    }
+
+    .row-key {
+      grid-area: key;
+    }
+
+    .row-value {
+      grid-area: value;
+    }
+
+    .row-arrow {
+      grid-area: arrow;
+    }
+
+    .contact-actions {
+      width: 100%;
+    }
+
+    .contact-actions .btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>

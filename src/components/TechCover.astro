@@ -1,0 +1,109 @@
+---
+import TechIcon from './TechIcon.astro';
+
+type Variant = 'roomiohub' | 'urbansoul' | 'rag' | 'drones' | 'finance' | 'azure';
+
+interface Props {
+  variant: Variant;
+}
+
+const { variant } = Astro.props;
+
+interface Tile {
+  label: string;
+  icon: string;
+}
+
+const tiles: Record<Variant, Tile[]> = {
+  roomiohub: [
+    { label: 'Java 21', icon: 'Java 21' },
+    { label: 'Spring Boot', icon: 'Spring Boot' },
+    { label: 'Angular', icon: 'Angular' },
+    { label: 'PostgreSQL', icon: 'PostgreSQL' },
+  ],
+  urbansoul: [
+    { label: 'Java 21', icon: 'Java 21' },
+    { label: 'Spring Boot', icon: 'Spring Boot' },
+    { label: 'Angular', icon: 'Angular' },
+    { label: 'MySQL', icon: 'MySQL' },
+  ],
+  rag: [
+    { label: 'LangGraph', icon: 'LangGraph' },
+    { label: 'Qdrant', icon: 'Qdrant' },
+    { label: 'MCP', icon: 'MCP' },
+    { label: 'Azure AI Foundry', icon: 'Azure AI Foundry' },
+  ],
+  drones: [
+    { label: 'FastAPI', icon: 'FastAPI' },
+    { label: 'React', icon: 'React' },
+    { label: 'YOLO', icon: 'YOLO' },
+    { label: 'Jetpack Compose', icon: 'Jetpack Compose' },
+  ],
+  finance: [
+    { label: 'Spring WebFlux', icon: 'Spring WebFlux' },
+    { label: 'MongoDB', icon: 'MongoDB' },
+    { label: 'Auth0', icon: 'OAuth2 / Auth0' },
+    { label: 'Docker', icon: 'Docker' },
+  ],
+  azure: [
+    { label: 'Azure', icon: 'Azure' },
+    { label: 'Kubernetes', icon: 'Kubernetes' },
+    { label: 'Azure DevOps', icon: 'Azure DevOps' },
+    { label: 'Grafana', icon: 'Grafana' },
+  ],
+};
+---
+
+<div class="tech-cover" data-variant={variant} aria-hidden="true">
+  <div class="tc-grid">
+    {
+      tiles[variant].map((tile) => (
+        <div class="tc-tile">
+          <TechIcon name={tile.icon} size={26} />
+          <span class="tc-label">{tile.label}</span>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .tech-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: var(--cover-bg);
+  }
+
+  .tc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: min(76%, 310px);
+  }
+
+  .tc-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 82px;
+    padding: 13px 8px 11px;
+    border: 1px solid var(--cover-tile-border);
+    border-radius: 16px;
+    background: var(--cover-tile-bg);
+    text-align: center;
+  }
+
+  .tc-label {
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+</style>

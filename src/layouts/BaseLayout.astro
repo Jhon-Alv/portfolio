@@ -1,0 +1,273 @@
+---
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/space-grotesk';
+import spaceGroteskLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import jetbrainsMonoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import PageSkeleton from '../components/PageSkeleton.astro';
+import { homePath, ui, type Lang, type SectionId } from '../data/i18n';
+import { siteOrigin, withBase } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonical: string;
+  altPath: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  isHome?: boolean;
+  activeSection?: SectionId;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonical,
+  altPath,
+  image = '/og.png',
+  imageAlt = 'Jhon Alvarado Espejo — Software Engineer, Backend y DevOps (Cloud)',
+  type = 'website',
+  isHome = false,
+  activeSection = 'inicio',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const siteURL = Astro.site ?? new URL(siteOrigin);
+const canonicalURL = new URL(canonical, siteURL).href;
+const altURL = new URL(altPath, siteURL).href;
+const esURL = lang === 'es' ? canonicalURL : altURL;
+const enURL = lang === 'en' ? canonicalURL : altURL;
+const ogImage = new URL(withBase(image), siteURL).href;
+const homeHref = homePath(lang);
+const t = ui[lang];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Jhon Alvarado Espejo" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#0f0f18" />
+    <meta name="color-scheme" content="dark light" />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" hreflang="es" href={esURL} />
+    <link rel="alternate" hreflang="en" href={enURL} />
+    <link rel="alternate" hreflang="x-default" href={esURL} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <link rel="preload" href={spaceGroteskLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jetbrainsMonoLatin} as="font" type="font/woff2" crossorigin />
+    <noscript><style>.page-skeleton { display: none !important; }</style></noscript>
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Jhon Alvarado Espejo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_PE' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_PE'} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.dataset.theme = 'light';
+          }
+        } catch (e) {
+          /* Sin almacenamiento disponible: se usa el tema oscuro por defecto. */
+        }
+        document.documentElement.classList.add('js');
+      })();
+    </script>
+  </head>
+
+  <body data-page={isHome ? 'home' : 'sub'}>
+    <PageSkeleton />
+    <a class="skip-link" href="#contenido">{t.skip}</a>
+
+    <SiteHeader lang={lang} altHref={altPath} isHome={isHome} activeSection={activeSection} />
+
+    <main id="contenido" class="site-main">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+    <CommandPalette lang={lang} altHref={altPath} homeHref={homeHref} />
+
+    <script>
+      const skeleton = document.querySelector<HTMLElement>('[data-page-skeleton]');
+
+      if (skeleton) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const startedAt = performance.now();
+        const minVisible = reduceMotion ? 0 : 220;
+        let revealed = false;
+        let loaded = document.readyState === 'complete';
+        let fontsReady = false;
+
+        const finish = () => {
+          if (revealed) return;
+          revealed = true;
+          const wait = Math.max(0, minVisible - (performance.now() - startedAt));
+          window.setTimeout(() => skeleton.classList.add('is-hidden'), wait);
+        };
+
+        const maybeFinish = () => {
+          if ((loaded && fontsReady) || performance.now() - startedAt > 1200) finish();
+        };
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready
+            .then(() => {
+              fontsReady = true;
+              maybeFinish();
+            })
+            .catch(() => {
+              fontsReady = true;
+              maybeFinish();
+            });
+        } else {
+          fontsReady = true;
+        }
+
+        if (loaded) {
+          maybeFinish();
+        } else {
+          window.addEventListener(
+            'load',
+            () => {
+              loaded = true;
+              maybeFinish();
+            },
+            { once: true },
+          );
+        }
+
+        window.setTimeout(() => {
+          loaded = true;
+          fontsReady = true;
+          finish();
+        }, 1400);
+
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) skeleton.classList.add('is-hidden');
+        });
+
+        document.addEventListener(
+          'click',
+          (event) => {
+            if (
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return;
+            }
+            const target = event.target instanceof Element ? event.target : null;
+            const link = target?.closest<HTMLAnchorElement>('a[href]');
+            if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+
+            const rawHref = link.getAttribute('href') ?? '';
+            if (!rawHref || rawHref.startsWith('#')) return;
+            if (/^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
+
+            let url: URL;
+            try {
+              url = new URL(link.href, window.location.href);
+            } catch {
+              return;
+            }
+            if (url.origin !== window.location.origin) return;
+            if (url.pathname === window.location.pathname && url.search === window.location.search) {
+              return;
+            }
+
+            skeleton.classList.remove('is-hidden');
+          },
+          true,
+        );
+      }
+    </script>
+
+    <script>
+      document.addEventListener('click', async (event) => {
+        const target = event.target as Element | null;
+        const trigger = target?.closest<HTMLElement>('[data-copy-email]');
+        if (!trigger) return;
+
+        const email = trigger.dataset.email ?? '';
+        if (!email) return;
+
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(email);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+
+        if (!copied) {
+          try {
+            const area = document.createElement('textarea');
+            area.value = email;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            copied = document.execCommand('copy');
+            area.remove();
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (!copied) return;
+
+        const label = trigger.querySelector<HTMLElement>('.copy-label');
+        if (label && !trigger.dataset.labelOriginal) {
+          trigger.dataset.labelOriginal = label.textContent ?? '';
+        }
+        if (label) label.textContent = trigger.dataset.labelCopied ?? 'Copiado';
+        trigger.classList.add('is-copied');
+
+        window.setTimeout(() => {
+          trigger.classList.remove('is-copied');
+          if (label && trigger.dataset.labelOriginal) {
+            label.textContent = trigger.dataset.labelOriginal;
+          }
+        }, 2000);
+      });
+    </script>
+  </body>
+</html>

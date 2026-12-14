@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './Hero.astro';
+import ProjectsSection from './ProjectsSection.astro';
+import Stack from './Stack.astro';
+import About from './About.astro';
+import Experience from './Experience.astro';
+import Contact from './Contact.astro';
+import { ui, homePath, type Lang } from '../data/i18n';
+import { absoluteUrl, site } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const canonical = homePath(lang);
+const altPath = homePath(lang === 'es' ? 'en' : 'es');
+const jsonLdUrl = new URL(canonical, site.origin).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  alternateName: site.shortName,
+  jobTitle: 'Software Engineer',
+  description: t.meta.homeDescription,
+  url: jsonLdUrl,
+  image: absoluteUrl('/og.png'),
+  email: `mailto:${site.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Lima',
+    addressCountry: 'PE',
+  },
+  sameAs: [site.github, site.linkedin],
+  knowsAbout: [
+    'Backend Development',
+    'Java',
+    'Spring Boot',
+    'Spring WebFlux',
+    'Cloud Computing',
+    'Azure',
+    'AWS',
+    'DevOps',
+    'Kubernetes',
+    'Observability',
+    'Generative AI',
+    'LangGraph',
+    'Retrieval-Augmented Generation',
+    'Model Context Protocol',
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.meta.homeTitle}
+  description={t.meta.homeDescription}
+  canonical={canonical}
+  altPath={altPath}
+  isHome={true}
+  activeSection="inicio"
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <Hero lang={lang} />
+    <ProjectsSection lang={lang} />
+    <Stack lang={lang} />
+    <About lang={lang} />
+    <Experience lang={lang} />
+    <Contact lang={lang} />
+  </div>
+</BaseLayout>

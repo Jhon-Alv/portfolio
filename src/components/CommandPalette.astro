@@ -1,0 +1,601 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import {
+  ui,
+  homePath,
+  projectPath,
+  categories,
+  type Lang,
+  type SectionId,
+} from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  altHref: string;
+  homeHref?: string;
+}
+
+const { lang, altHref, homeHref = homePath(lang) } = Astro.props;
+const t = ui[lang];
+
+const normalize = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+const sectionDefs: { id: SectionId; icon: 'terminal' | 'layers' | 'folder' | 'user' | 'briefcase' | 'mail' }[] = [
+  { id: 'inicio', icon: 'terminal' },
+  { id: 'proyectos', icon: 'folder' },
+  { id: 'stack', icon: 'layers' },
+  { id: 'sobre-mi', icon: 'user' },
+  { id: 'experiencia', icon: 'briefcase' },
+  { id: 'contacto', icon: 'mail' },
+];
+
+interface PaletteItem {
+  title: string;
+  sub: string;
+  icon: string;
+  href?: string;
+  external: boolean;
+  action?: 'copy-email';
+  search: string;
+}
+
+const entries = (await getCollection('projects'))
+  .filter((entry) => entry.id.startsWith(`${lang}/`))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const gotoItems: PaletteItem[] = sectionDefs.map(({ id, icon }) => ({
+  title: t.nav[id],
+  sub: `~/${id}`,
+  icon,
+  href: `${homeHref}#${id}`,
+  external: false,
+  search: normalize(`${t.nav[id]} ${id} ${t.palette.groups.goto} seccion section ir go`),
+}));
+
+const projectItems: PaletteItem[] = entries.map((entry) => ({
+  title: entry.data.title,
+  sub: categories[lang][entry.data.category],
+  icon: 'folder' as const,
+  href: projectPath(lang, entry.id.replace(/^(es|en)\//, '')),
+  external: false,
+  search: normalize(
+    `${entry.data.title} ${entry.data.tagline} ${entry.data.category} ${categories[lang][entry.data.category]} ${entry.data.stack.join(' ')} ${t.palette.groups.projects}`,
+  ),
+}));
+
+const emailHref = `mailto:${site.email}?subject=${encodeURIComponent(t.contact.mailSubject)}`;
+
+const contactItems: PaletteItem[] = [
+  {
+    title: t.palette.actions.sendEmail,
+    sub: site.email,
+    icon: 'mail' as const,
+    href: emailHref,
+    external: false,
+    action: undefined,
+    search: normalize(`${t.palette.actions.sendEmail} ${t.contact.sendEmail} email correo mail ${site.email}`),
+  },
+  {
+    title: t.palette.actions.copyEmail,
+    sub: site.email,
+    icon: 'copy' as const,
+    href: undefined,
+    external: false,
+    action: 'copy-email',
+    search: normalize(`${t.palette.actions.copyEmail} ${t.contact.copyEmail} copiar copy email correo ${site.email}`),
+  },
+  {
+    title: t.palette.actions.whatsapp,
+    sub: site.phoneDisplay,
+    icon: 'whatsapp' as const,
+    href: site.whatsapp,
+    external: true,
+    action: undefined,
+    search: normalize(`${t.palette.actions.whatsapp} whatsapp ${site.phoneDisplay} chat`),
+  },
+  {
+    title: t.palette.actions.linkedin,
+    sub: `in/${site.linkedinHandle}`,
+    icon: 'linkedin' as const,
+    href: site.linkedin,
+    external: true,
+    action: undefined,
+    search: normalize(`${t.palette.actions.linkedin} linkedin ${site.linkedinHandle}`),
+  },
+  {
+    title: t.palette.actions.github,
+    sub: site.githubHandle,
+    icon: 'github' as const,
+    href: site.github,
+    external: true,
+    action: undefined,
+    search: normalize(`${t.palette.actions.github} github ${site.githubHandle}`),
+  },
+];
+
+const langItems: PaletteItem[] = [
+  {
+    title: t.palette.langSwitch,
+    sub: t.palette.langSwitchSub,
+    icon: 'globe' as const,
+    href: altHref,
+    external: false,
+    action: undefined,
+    search: normalize(`${t.palette.langSwitch} ${t.palette.langSwitchSub} idioma language english espanol español cambiar`),
+  },
+];
+
+const groups = [
+  { id: 'goto', label: t.palette.groups.goto, items: gotoItems },
+  { id: 'projects', label: t.palette.groups.projects, items: projectItems },
+  { id: 'contact', label: t.palette.groups.contact, items: contactItems },
+  { id: 'language', label: t.palette.groups.language, items: langItems },
+];
+---
+
+<dialog class="palette" data-palette aria-labelledby="palette-heading">
+  <div class="palette-panel">
+    <div class="palette-head">
+      <span class="palette-prompt" aria-hidden="true">&gt;</span>
+      <h2 id="palette-heading" class="sr-only">{t.palette.title}</h2>
+      <label class="sr-only" for="palette-input">{t.palette.placeholder}</label>
+      <input
+        id="palette-input"
+        class="palette-input"
+        data-palette-input
+        type="text"
+        inputmode="search"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder={t.palette.placeholder}
+      />
+      <kbd class="palette-esc">esc</kbd>
+    </div>
+
+    <div class="palette-body" data-palette-results>
+      {
+        groups.map((group) => (
+          <div class="palette-group" data-palette-group role="group" aria-labelledby={`palette-group-${group.id}`}>
+            <p class="palette-group-title" id={`palette-group-${group.id}`}>{group.label}</p>
+            <ul class="palette-list">
+              {group.items.map((item) => (
+                <li>
+                  {item.action === 'copy-email' ? (
+                    <button
+                      type="button"
+                      class="palette-item"
+                      data-palette-item
+                      data-search={item.search}
+                      data-copy-email
+                      data-email={site.email}
+                      data-label-copied={t.contact.copied}
+                      data-palette-copy
+                    >
+                      <span class="pi-icon" aria-hidden="true"><Icon name={item.icon} size={16} /></span>
+                      <span class="pi-text">
+                        <span class="pi-title copy-label">{item.title}</span>
+                        <span class="pi-sub">{item.sub}</span>
+                      </span>
+                      <span class="copy-icon pi-end" aria-hidden="true">
+                        <span class="icon-copy"><Icon name="copy" size={14} /></span>
+                        <span class="icon-check"><Icon name="check" size={14} /></span>
+                      </span>
+                    </button>
+                  ) : (
+                    <a
+                      class="palette-item"
+                      data-palette-item
+                      data-search={item.search}
+                      href={item.href}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                    >
+                      <span class="pi-icon" aria-hidden="true"><Icon name={item.icon} size={16} /></span>
+                      <span class="pi-text">
+                        <span class="pi-title">{item.title}</span>
+                        <span class="pi-sub">{item.sub}</span>
+                      </span>
+                      <span class="pi-end" aria-hidden="true">
+                        <Icon name={item.external ? 'external' : 'arrow-right'} size={14} />
+                      </span>
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      <div class="palette-empty" data-palette-empty hidden>
+        <p class="palette-empty-title">{t.palette.emptyTitle}</p>
+        <p class="palette-empty-text">{t.palette.emptyText}</p>
+      </div>
+    </div>
+
+    <div class="palette-foot">
+      <div class="palette-hints">
+        <span><kbd>↑</kbd><kbd>↓</kbd> {t.palette.hints.navigate}</span>
+        <span><kbd>↵</kbd> {t.palette.hints.open}</span>
+        <span><kbd>esc</kbd> {t.palette.hints.close}</span>
+      </div>
+      <span class="palette-brand">Jhon Alvarado · {t.palette.launch}</span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-palette]');
+
+  if (dialog) {
+    const input = dialog.querySelector<HTMLInputElement>('[data-palette-input]');
+    const items = Array.from(dialog.querySelectorAll<HTMLElement>('[data-palette-item]'));
+    const groups = Array.from(dialog.querySelectorAll<HTMLElement>('[data-palette-group]'));
+    const empty = dialog.querySelector<HTMLElement>('[data-palette-empty]');
+    const triggers = Array.from(document.querySelectorAll<HTMLElement>('[data-palette-open]'));
+
+    const normalize = (value: string) =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const filterItems = (query: string) => {
+      const terms = normalize(query).split(/\s+/).filter(Boolean);
+      let total = 0;
+
+      items.forEach((item) => {
+        const haystack = item.dataset.search ?? '';
+        const matches = terms.every((term) => haystack.includes(term));
+        item.hidden = !matches;
+        if (matches) total += 1;
+      });
+
+      groups.forEach((group) => {
+        const anyVisible = Array.from(group.querySelectorAll<HTMLElement>('[data-palette-item]')).some(
+          (item) => !item.hidden,
+        );
+        group.hidden = !anyVisible;
+      });
+
+      if (empty) empty.hidden = total > 0;
+    };
+
+    const visibleItems = () => items.filter((item) => !item.hidden);
+
+    const openPalette = () => {
+      if (dialog.open) return;
+      if (input) input.value = '';
+      filterItems('');
+      dialog.showModal();
+      input?.focus();
+    };
+
+    const closePalette = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    triggers.forEach((trigger) => trigger.addEventListener('click', openPalette));
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (dialog.open) closePalette();
+        else openPalette();
+      }
+    });
+
+    input?.addEventListener('input', () => filterItems(input.value));
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        closePalette();
+        return;
+      }
+      const target = event.target as Element | null;
+      const item = target?.closest<HTMLElement>('[data-palette-item]');
+      if (item && !item.hasAttribute('data-copy-email')) closePalette();
+    });
+
+    dialog.addEventListener('keydown', (event) => {
+      const list = visibleItems();
+      if (!list.length) return;
+      const active = document.activeElement as HTMLElement | null;
+      const index = active ? list.indexOf(active) : -1;
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        list[(index + 1 + list.length) % list.length]?.focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (index <= 0) input?.focus();
+        else list[index - 1]?.focus();
+      } else if (event.key === 'Enter' && active === input) {
+        event.preventDefault();
+        list[0]?.click();
+      }
+    });
+  }
+</script>
+
+<style>
+  .palette {
+    width: min(640px, calc(100vw - 28px));
+    max-height: min(82vh, 660px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-pop);
+    transition:
+      opacity 0.2s var(--ease-out),
+      transform 0.2s var(--ease-out);
+  }
+
+  .palette[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .palette[open] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
+  .palette::backdrop {
+    background: var(--backdrop);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .palette-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .palette-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+  }
+
+  .palette-prompt {
+    color: var(--pink);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .palette-input {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-strong);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .palette-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .palette-esc {
+    flex-shrink: 0;
+    padding: 3px 6px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--control-bg);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+
+  .palette-body {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 8px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .palette-group {
+    padding: 4px 0 2px;
+  }
+
+  .palette-group-title {
+    padding: 8px 11px 6px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1.4;
+  }
+
+  .palette-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .palette-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--text);
+    text-align: left;
+    transition:
+      background-color 0.12s ease,
+      border-color 0.12s ease;
+  }
+
+  .palette-item:hover,
+  .palette-item:focus-visible {
+    border-color: var(--border);
+    background: var(--hover-soft);
+    outline: none;
+  }
+
+  .palette-item:focus-visible {
+    border-color: var(--cyan);
+  }
+
+  .pi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--control-bg);
+    color: var(--cyan);
+  }
+
+  .pi-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .pi-title {
+    color: var(--text-strong);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .pi-sub {
+    overflow: hidden;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pi-end {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--muted);
+    opacity: 0.72;
+  }
+
+  .palette-item:hover .pi-end,
+  .palette-item:focus-visible .pi-end {
+    color: var(--pink);
+    opacity: 1;
+  }
+
+  .palette-empty {
+    padding: 30px 14px 34px;
+    text-align: center;
+  }
+
+  .palette-empty-title {
+    color: var(--text-strong);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .palette-empty-text {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .palette-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1.5;
+  }
+
+  .palette-hints {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
+
+  .palette-hints span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  .palette-foot kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--control-bg);
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    line-height: 1;
+  }
+
+  .palette-brand {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 540px) {
+    .palette-brand {
+      display: none;
+    }
+
+    .palette-foot {
+      justify-content: center;
+    }
+  }
+</style>

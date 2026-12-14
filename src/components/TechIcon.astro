@@ -1,0 +1,64 @@
+---
+import { resolveTechIcon } from '../data/tech-icons';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 16, class: className = '' } = Astro.props;
+const icon = resolveTechIcon(name);
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((value) => {
+    const channel = value / 255;
+    return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function darken(hex: string, amount: number): string {
+  const [r, g, b] = hexToRgb(hex).map((value) => Math.round(value * (1 - amount)));
+  return `#${[r, g, b].map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Color legible del icono sobre superficies claras (tema claro). */
+function lightColorFor(hex: string): string {
+  if (hex.toLowerCase() === '#e6e6e6') return '#5d6275';
+  const lum = luminance(hex);
+  if (lum > 0.45) return darken(hex, 0.42);
+  if (lum > 0.22) return darken(hex, 0.28);
+  if (lum > 0.1) return darken(hex, 0.12);
+  return hex;
+}
+
+const lightColor = icon ? lightColorFor(icon.color) : '#5d6275';
+---
+
+{
+  icon && (
+    <svg
+      class:list={['tech-icon', { 'tech-icon--stroke': icon.stroke }, className]}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      style={`--ti:${icon.color};--ti-light:${lightColor}`}
+      stroke-width={icon.stroke ? 1.8 : undefined}
+      stroke-linecap={icon.stroke ? 'round' : undefined}
+      stroke-linejoin={icon.stroke ? 'round' : undefined}
+      set:html={icon.body}
+    />
+  )
+}
