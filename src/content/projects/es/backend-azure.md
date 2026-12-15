@@ -1,7 +1,7 @@
 ---
 title: "EMSD — Backend empresarial en Azure"
 tagline: "Microservicios con Java y arquitectura hexagonal desplegados en AKS, con mensajería asíncrona, CI/CD y observabilidad."
-category: cloud
+categories: [backend, cloud]
 year: "2025 – 2026"
 role: "Desarrollo backend, despliegue cloud y observabilidad"
 stack: ["Java", "Spring Boot", "Arquitectura Hexagonal", "AKS", "Azure Service Bus", "Blob Storage", "Azure DevOps", "Grafana", "Prometheus", "Loki", "Tempo"]

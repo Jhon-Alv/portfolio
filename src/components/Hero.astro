@@ -16,12 +16,6 @@ const t = ui[lang];
 <section id="inicio" class="hero" aria-labelledby="hero-title">
   <div class="hero-grid">
     <div class="hero-copy">
-      <p class="hero-status">
-        <span class="status-pill">
-          <span class="status-dot" aria-hidden="true"></span>{t.hero.status}
-        </span>
-      </p>
-
       <h1 id="hero-title" class="hero-title">
         <span class="hero-name">Jhon Alvarado Espejo</span>
         <span class="hero-role">Software Engineer</span>
@@ -78,7 +72,7 @@ const t = ui[lang];
 
 <style>
   .hero {
-    padding-top: clamp(26px, 4.4vw, 52px);
+    padding-top: var(--hero-pad-top);
   }
 
   .hero-grid {
@@ -90,10 +84,6 @@ const t = ui[lang];
 
   .hero-copy {
     min-width: 0;
-  }
-
-  .hero-status {
-    margin-bottom: 20px;
   }
 
   .hero-title {
@@ -227,10 +217,6 @@ const t = ui[lang];
   }
 
   @media (max-width: 920px) {
-    .hero {
-      padding-top: clamp(22px, 4vw, 38px);
-    }
-
     .hero-grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 34px;
@@ -257,15 +243,6 @@ const t = ui[lang];
   @media (max-width: 560px) {
     .hero-name {
       font-size: clamp(2rem, 10.4vw, 2.5rem);
-    }
-
-    .hero-status {
-      margin-bottom: 16px;
-    }
-
-    .status-pill {
-      font-size: 0.67rem;
-      white-space: normal;
     }
 
     .hero-bio {

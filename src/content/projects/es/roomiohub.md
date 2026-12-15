@@ -1,7 +1,7 @@
 ---
 title: "RoomioHub"
 tagline: "SaaS B2B multi-tenant para centralizar la disponibilidad, limpieza e ingresos de hostales con alta rotación."
-category: fullstack
+categories: [fullstack]
 year: "2025"
 role: "Arquitectura multi-tenant, backend y frontend"
 stack: ["Java 21", "Spring Boot", "Angular", "PostgreSQL", "Tailwind CSS", "JWT", "Docker", "AWS EC2", "Ansible"]

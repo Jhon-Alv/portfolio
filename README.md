@@ -40,7 +40,7 @@ npm test          # smoke + accesibilidad (requiere Google Chrome y dist/ constr
 npm run og        # regenerar public/og.png (requiere Google Chrome)
 ```
 
-Requiere Node 22+. Las pruebas levantan un servidor estático propio sobre `dist/` y usan Playwright con el Chrome instalado en el sistema.
+Requiere Node 22.23.4+ (Astro 7). El workflow de GitHub Pages usa Node 24. Las pruebas levantan un servidor estático propio sobre `dist/` y usan Playwright con el Chrome instalado en el sistema.
 
 ## Estructura
 
@@ -72,7 +72,7 @@ Requiere Node 22+. Las pruebas levantan un servidor estático propio sobre `dist
   - `src/content/projects/es/<slug>.md`
   - `src/content/projects/en/<slug>.md`
 
-  Frontmatter: `title`, `tagline`, `category` (`ai`, `backend`, `cloud`, `fullstack`), `year`, `role`, `stack`, `cover` (`roomiohub`, `urbansoul`, `rag`, `drones`, `finance`, `azure`), `order`, `featured`, `confidential`, `anonymized` y `repo` (solo si es público). El cuerpo Markdown usa secciones `##`.
+  Frontmatter: `title`, `tagline`, `categories` (lista con `ai`, `backend`, `cloud`, `fullstack`), `year`, `role`, `stack`, `cover` (`roomiohub`, `urbansoul`, `rag`, `drones`, `finance`, `azure`), `order`, `featured`, `confidential`, `anonymized` y `repo` (solo si es público). Un proyecto puede tener varias categorías (por ejemplo, EMSD usa `[backend, cloud]`). El cuerpo Markdown usa secciones `##`.
 
 - **Portadas:** todas usan `TechCover.astro` (grid 2×2 con `TechIcon` y nombre de cada tecnología, sin textos adicionales). Las variantes `roomiohub` y `urbansoul` son **temporales** hasta tener capturas reales de sus apps.
 

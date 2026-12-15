@@ -1,7 +1,7 @@
 ---
 title: "Copiloto de drones"
 tagline: "Copiloto con IA para operación de drones: backend FastAPI, interfaz React, modelo YOLO y app Android con Jetpack Compose."
-category: ai
+categories: [ai]
 year: "2026"
 role: "Interfaz React y app Android"
 stack: ["FastAPI", "React", "YOLO", "Jetpack Compose"]

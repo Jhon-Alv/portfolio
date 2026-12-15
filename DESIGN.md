@@ -31,7 +31,7 @@ Dirección vigente: **portafolio suave y compacto con tema oscuro por defecto y 
 ## Tipografía y layout
 
 - **Space Grotesk Variable** para titulares, texto y chips; **JetBrains Mono Variable** para rol, foco, badges, metadatos y command palette.
-- Hero 2 columnas (texto + foto 4:5 con halo): badge verde, nombre `clamp(2.25rem, 4.7vw, 3.5rem)`, `Software Engineer`, `> Backend y DevOps (Cloud)` en rosa, bio, CTA primaria + fantasma, meta (Lima, GitHub, LinkedIn).
+- Hero 2 columnas (texto + foto 4:5 con halo): nombre `clamp(2.25rem, 4.7vw, 3.5rem)`, `Software Engineer`, `> Backend y DevOps (Cloud)` en rosa, bio, CTA primaria + fantasma, meta (Lima, GitHub, LinkedIn).
 - Cabecera sticky: solo `Jhon Alvarado Espejo` (sin iniciales ni monograma), 6 enlaces con estado activo, toggle de tema, `ES / EN`, `Ctrl K` y GitHub (≤520px se oculta GitHub para dejar espacio al toggle). En ≤900px dos filas con nav desplazable. En ≤420px el nombre reduce a 0.86rem y los controles compactan gaps para caber desde 360px.
 - Orden: Hero → Proyectos destacados → Stack → Sobre mí → Experiencia → Contacto.
 - Secciones limpias: títulos Space Grotesk + descripción; tarjetas con radio 16–22px, borde 1px y sombra con offset.
@@ -55,21 +55,21 @@ Dirección vigente: **portafolio suave y compacto con tema oscuro por defecto y 
 ## Carga, fuentes y skeleton
 
 - **Fuentes:** `Space Grotesk` y `JetBrains Mono` (latin variable) se precargan con `<link rel="preload" as="font" type="font/woff2" crossorigin>` usando los assets hasheados de Vite.
-- **Skeleton (`PageSkeleton.astro`):** overlay fijo a pantalla completa con bloques shimmer que imitan cabecera, hero (texto + foto) y tarjetas de proyectos. Se renderiza visible en el HTML inicial y se oculta con `.is-hidden` (opacidad + visibility, `pointer-events: none`) cuando `window.load` y `document.fonts.ready` están listos, con mínimo visible de 220ms, fade de 240ms y tope de seguridad de 1400ms. En `prefers-reduced-motion` no hay shimmer ni transición.
+- **Skeleton (`PageSkeleton.astro`):** overlay fijo a pantalla completa con bloques shimmer que imitan la cabecera completa (marca, 6 enlaces de navegación y 4 controles) y su responsive, hero (texto + foto) y tarjetas de proyectos. Se renderiza visible en el HTML inicial y se oculta con `.is-hidden` (opacidad + visibility, `pointer-events: none`) cuando `window.load` y `document.fonts.ready` están listos, con mínimo visible de 220ms, fade de 240ms y tope de seguridad de 1400ms. Mientras está visible, `header`, `main`, `footer` y el skip link quedan `inert` con `aria-busy="true"` en `body`. En `prefers-reduced-motion` no hay shimmer ni transición.
 - **Navegación:** al hacer click en un enlace interno que cambia de página (incluido el selector de idioma), el script capture muestra el skeleton antes de salir. La nueva página arranca con su skeleton visible y lo oculta al estar lista, evitando el salto de texto. Enlaces externos, `mailto:`, `tel:`, `target="_blank"`, misma página con hash y clicks con modificadores no lo activan. `pageshow` con `event.persisted` lo oculta al volver desde bfcache.
 - **Sin JS:** `<noscript><style>.page-skeleton { display: none !important; }</style></noscript>` evita que el skeleton tape el contenido.
 - **Accesibilidad:** el overlay es `aria-hidden="true"` y no atrapa foco.
 - **Command palette:** `<dialog>` suave con prompt `>`, grupos, atajos, búsqueda sin acentos y pie “Jhon Alvarado · lanzador”; backdrop y colores por tokens en ambos temas.
 - **Ficha de proyecto:** artículo + aside (detalles, stack con iconos, repo o nota de confidencialidad, más proyectos) + paginación; blockquotes y notas con tokens de aviso; código con tokens propios.
 - **404:** tarjeta centrada con 404 delineado en rosa y salidas a ES/EN.
-- **OG:** `public/og.png` 1200×630 con estilo suave (foto, badge, nombre, rol, foco, chips, URL y redes).
+- **OG:** `public/og.png` 1200×630 con estilo suave (foto, nombre, rol, foco, chips, URL y redes).
 
 ## Contenido actualizado (2026-12-14)
 
 - **Copiloto de drones:** stack FastAPI, React, YOLO y Jetpack Compose (Android). Se eliminó toda mención a LangGraph en su contenido y portada. Nota de confidencialidad anonimizada.
 - **RoomioHub:** stack Java 21, Spring Boot 4 (Spring Security + JWT, JPA, MapStruct), Angular 19, Tailwind CSS v4, Chart.js, PostgreSQL 16, Docker, AWS EC2, Ansible; landing en Astro. Sin capturas aún (portada temporal = login).
 - **UrbanSoul:** stack Java 21, Spring Boot 3, Angular con SSR, Tailwind CSS, MySQL, Spring Security + JWT, WhatsApp, pagos en línea, AWS (EC2, S3). Sin capturas aún (portada temporal = logo).
-- **EMSD:** título “EMSD — Backend empresarial en Azure” (ES/EN), badge “Corporativo”, nota de confidencialidad; sin cliente, repo ni capturas.
+- **EMSD:** título “EMSD — Backend empresarial en Azure” (ES/EN), categorías Backend y Cloud, badge “Corporativo”, nota de confidencialidad; sin cliente, repo ni capturas.
 - **RoomioHub y UrbanSoul:** portada por tech tile temporal (antes login/logo, ya retirados del repo). Se reemplazarán por capturas reales cuando las apps estén levantadas.
 - **Estilo de copy:** sin punto y coma (`;`) en los textos visibles (ES/EN) para que suene natural y no generado. Se reemplazaron por puntos seguidos, comas o reformulaciones. El `;` queda solo en código.
 - **Accesibilidad:** `<main>` ya no lleva `tabindex`. El skip link apunta a `#contenido` sin hacer focusable al main.

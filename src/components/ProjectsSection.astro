@@ -111,7 +111,8 @@ const repoLabel = lang === 'es' ? 'Repositorio' : 'Repository';
     const applyFilter = (filter: string) => {
       let shown = 0;
       cards.forEach((card) => {
-        const matches = filter === 'all' || card.dataset.category === filter;
+        const cardCategories = (card.dataset.categories ?? '').split(' ');
+        const matches = filter === 'all' || cardCategories.includes(filter);
         card.hidden = !matches;
         if (matches) shown += 1;
       });

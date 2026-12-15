@@ -1,7 +1,7 @@
 ---
 title: "UrbanSoul"
 tagline: "Urban clothing and accessories e-commerce built with Angular and Spring Boot, WhatsApp orders and online payments."
-category: fullstack
+categories: [fullstack]
 year: "2025"
 role: "Full-stack development and integrations"
 stack: ["Java 21", "Spring Boot", "Angular", "Tailwind CSS", "MySQL", "JWT", "WhatsApp", "AWS (EC2, S3)"]

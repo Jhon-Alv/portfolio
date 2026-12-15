@@ -136,6 +136,9 @@ check(enHtml.includes(`rel="canonical" href="${PUBLIC_BASE}/en/"`), 'Canonical E
 check(homeHtml.includes(`hreflang="en" href="${PUBLIC_BASE}/en/"`), 'Alternate EN desde ES con base /portfolio');
 check(enHtml.includes(`hreflang="es" href="${PUBLIC_BASE}/"`), 'Alternate ES desde EN con base /portfolio');
 check(homeHtml.includes('data-page-skeleton'), 'Skeleton de carga presente en el HTML');
+check(homeHtml.includes('data-skeleton-header'), 'Skeleton incluye cabecera espejo en el HTML');
+check((homeHtml.match(/sk-nav-item/g) || []).length === 6, 'Skeleton de cabecera con 6 enlaces de navegación');
+check((homeHtml.match(/sk-control--/g) || []).length === 4, 'Skeleton de cabecera con 4 controles');
 check(homeHtml.includes('rel="preload"') && homeHtml.includes('type="font/woff2"'), 'Fuentes principales precargadas');
 check(homeHtml.includes('<noscript><style>.page-skeleton'), 'Fallback sin JS oculta el skeleton');
 check(homeHtml.includes(`property="og:image" content="${PUBLIC_BASE}/og.png"`), 'og:image absoluta con base /portfolio');
@@ -293,6 +296,13 @@ section('Home ES y EN');
   check(mediaTiles === 6, 'Las 6 tarjetas usan tech tile (RoomioHub y UrbanSoul temporales)', String(mediaTiles));
   check((await page.locator('main').getAttribute('tabindex')) === null, 'main sin atributo tabindex');
   check(bodyText.includes('EMSD — Backend empresarial en Azure'), 'Proyecto EMSD visible con su nombre');
+  check(!bodyText.includes('Disponible para nuevas oportunidades'), 'Sin estado de disponibilidad en el hero (ES)');
+  const emsdBadges = (await page.locator('[data-project-card]', { hasText: 'EMSD' }).locator('.badge').allInnerTexts()).map((t) => t.trim());
+  check(
+    emsdBadges.includes('Backend') && emsdBadges.includes('Cloud'),
+    'EMSD muestra badges de Backend y Cloud',
+    emsdBadges.join(' | '),
+  );
 
   const droneCardText = (await page.locator('[data-project-card]', { hasText: 'Copiloto de drones' }).innerText()).replace(/\s+/g, ' ');
   check(
@@ -312,6 +322,7 @@ section('Home ES y EN');
   const aboutText = await page.locator('#sobre-mi').innerText();
   check(!/Hyprland|Alacritty|neofetch|Omarchy Linux/i.test(aboutText), 'Sobre mí sin bloque neofetch/setup');
   check(aboutText.includes('Backend y microservicios') && aboutText.includes('Cloud y DevOps'), 'Sobre mí con enfoque en 3 frentes');
+  check(aboutText.includes('Me especializo en backend e infraestructura'), 'Sobre mí con presentación natural en español');
 
   const contact = await page.evaluate(() => ({
     emailBtn: document.querySelector('#contacto .contact-actions a[href^="mailto:"]')?.getAttribute('href'),
@@ -360,6 +371,9 @@ section('Home ES y EN');
   check(!bodyText.includes(';'), 'Textos visibles sin punto y coma (EN)');
   check(!/Hyprland|Alacritty|neofetch/i.test(await page.locator('#sobre-mi').innerText()), 'About EN sin neofetch/setup');
   check(bodyText.includes('EMSD — Enterprise backend on Azure'), 'Proyecto EMSD visible en inglés');
+  check(!bodyText.includes('Open to new opportunities'), 'Sin estado de disponibilidad en el hero (EN)');
+  const aboutEn = await page.locator('#sobre-mi').innerText();
+  check(aboutEn.includes('I specialize in backend and infrastructure'), 'Sobre mí con presentación natural en inglés');
   await runAxe(page, '/en/');
   check(errors.length === 0, 'Sin errores de consola en /en/', errors.join(' | '));
   await ctx.close();
@@ -395,6 +409,44 @@ section('Skeleton de navegación');
     'Skeleton cubre la pantalla durante la navegación',
   );
 
+  const skeletonHeader = await page.evaluate(() => {
+    const sk = document.querySelector('[data-skeleton-header]');
+    const real = document.querySelector('[data-header]');
+    if (!sk || !real) return null;
+    const skRect = sk.getBoundingClientRect();
+    const realRect = real.getBoundingClientRect();
+    const skBrand = sk.querySelector('.sk-brand')?.getBoundingClientRect();
+    const realBrand = real.querySelector('.brand')?.getBoundingClientRect();
+    const skActions = sk.querySelector('.sk-header-actions')?.getBoundingClientRect();
+    const realActions = real.querySelector('.actions')?.getBoundingClientRect();
+    return {
+      top: skRect.top,
+      heightDiff: Math.abs(skRect.height - realRect.height),
+      brandLeftDiff: skBrand && realBrand ? Math.abs(skBrand.left - realBrand.left) : null,
+      actionsRightDiff: skActions && realActions ? Math.abs(skActions.right - realActions.right) : null,
+      focusable: sk.querySelectorAll('a, button, [tabindex]').length,
+      text: (sk.textContent || '').trim(),
+      navItems: sk.querySelectorAll('.sk-nav-item').length,
+      controls: sk.querySelectorAll('.sk-control').length,
+    };
+  });
+  check(skeletonHeader?.top === 0, 'Cabecera del skeleton anclada arriba', JSON.stringify(skeletonHeader));
+  check(skeletonHeader?.heightDiff <= 2, 'Altura de cabecera skeleton alineada con la real', JSON.stringify(skeletonHeader));
+  check(skeletonHeader?.brandLeftDiff <= 2, 'Marca del skeleton alineada con la marca real', JSON.stringify(skeletonHeader));
+  check(skeletonHeader?.actionsRightDiff <= 2, 'Acciones del skeleton alineadas con las reales', JSON.stringify(skeletonHeader));
+  check(skeletonHeader?.navItems === 6 && skeletonHeader?.controls === 4, 'Skeleton de cabecera con nav y controles completos', JSON.stringify(skeletonHeader));
+  check(skeletonHeader?.focusable === 0 && skeletonHeader?.text === '', 'Cabecera skeleton sin foco ni texto duplicado', JSON.stringify(skeletonHeader));
+  const busyState = await page.evaluate(() => ({
+    busy: document.body.getAttribute('aria-busy'),
+    headerInert: document.querySelector('[data-header]').inert,
+    mainInert: document.querySelector('main').inert,
+  }));
+  check(
+    busyState.busy === 'true' && busyState.headerInert && busyState.mainInert,
+    'Contenido real inerte mientras se muestra el skeleton',
+    JSON.stringify(busyState),
+  );
+
   await Promise.all([
     page.waitForURL('**/en/'),
     page.evaluate(() => document.querySelector('[data-header] .lang a[hreflang="en"]').click()),
@@ -406,8 +458,66 @@ section('Skeleton de navegación');
     await page.locator('[data-page-skeleton]').evaluate((el) => el.classList.contains('is-hidden')),
     'Skeleton se oculta al terminar la carga de la nueva página',
   );
+  const restoredState = await page.evaluate(() => ({
+    busy: document.body.getAttribute('aria-busy'),
+    headerInert: document.querySelector('[data-header]').inert,
+    mainInert: document.querySelector('main').inert,
+  }));
+  check(
+    restoredState.busy === 'false' && !restoredState.headerInert && !restoredState.mainInert,
+    'Contenido real interactivo tras ocultar el skeleton',
+    JSON.stringify(restoredState),
+  );
   check(errors.length === 0, 'Sin errores de consola en navegación con skeleton', errors.join(' | '));
   await ctx.close();
+}
+
+// Geometría responsive del skeleton de cabecera y prefers-reduced-motion
+{
+  const { ctx, page } = await openPage('/', 1440, 900);
+  for (const width of [1440, 920, 901, 900, 520, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(60);
+    const geometry = await page.evaluate(() => {
+      const skeleton = document.querySelector('[data-page-skeleton]');
+      skeleton?.classList.remove('is-hidden');
+      const sk = document.querySelector('[data-skeleton-header]');
+      const real = document.querySelector('[data-header]');
+      if (!sk || !real) return null;
+      const skRect = sk.getBoundingClientRect();
+      const realRect = real.getBoundingClientRect();
+      const github = sk.querySelector('.sk-control--github');
+      return {
+        heightDiff: Math.abs(skRect.height - realRect.height),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        githubDisplay: github ? getComputedStyle(github).display : null,
+      };
+    });
+    check(geometry?.heightDiff <= 2, `Altura de cabecera skeleton alineada a ${width}px`, JSON.stringify(geometry));
+    check(geometry?.overflow <= 0, `Skeleton sin overflow horizontal a ${width}px`, JSON.stringify(geometry));
+    if (width <= 520) {
+      check(geometry?.githubDisplay === 'none', `Skeleton oculta GitHub a ${width}px`, JSON.stringify(geometry));
+    }
+  }
+  await ctx.close();
+
+  const reducedCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const reducedPage = await reducedCtx.newPage();
+  await reducedPage.goto(base + appPath('/'), { waitUntil: 'networkidle' });
+  const motion = await reducedPage.evaluate(() => {
+    const skeleton = document.querySelector('[data-page-skeleton]');
+    const block = document.querySelector('.page-skeleton .sk');
+    return {
+      animation: block ? getComputedStyle(block).animationName : null,
+      transition: skeleton ? getComputedStyle(skeleton).transitionDuration : null,
+    };
+  });
+  check(
+    motion.animation === 'none' && Number.parseFloat(motion.transition) <= 0.001,
+    'Skeleton respeta prefers-reduced-motion',
+    JSON.stringify(motion),
+  );
+  await reducedCtx.close();
 }
 
 /* ------------------------------------------------------------------ */
@@ -527,6 +637,12 @@ for (const lang of ['es', 'en']) {
     } else if (corporateSlugs.includes(slug)) {
       const h1 = (await page.locator('article.project-main h1').innerText()).trim();
       check(h1.includes('EMSD'), `${route} incluye EMSD en el título`, h1);
+      const badges = (await page.locator('.article-badges .badge[data-cat]').allInnerTexts()).map((t) => t.trim());
+      check(
+        badges.includes('Backend') && badges.includes('Cloud'),
+        `${route} muestra categorías Backend y Cloud`,
+        badges.join(' | '),
+      );
       check(!/DINET|AS-IS/i.test(articleHtml), `${route} no filtra cliente ni nombres AS-IS`);
       const repos = await page.locator('article.project-main a[href*="github.com/Jhon-Alv/"]').count();
       check(repos === 0, `${route} no enlaza repositorios corporativos`);
@@ -596,6 +712,17 @@ section('Interacciones: filtros, palette, copiar, scroll spy');
   check((await page.locator('[data-filter="ai"]').getAttribute('aria-pressed')) === 'true', 'Filtro activo con aria-pressed');
   await page.locator('[data-filter="cloud"]').click();
   check((await page.locator('[data-project-card]:visible').count()) === 1, 'Filtro Cloud muestra 1 proyecto');
+  check(
+    (await page.locator('[data-project-card]:visible').innerText()).includes('EMSD'),
+    'Filtro Cloud incluye EMSD',
+  );
+  await page.locator('[data-filter="backend"]').click();
+  check((await page.locator('[data-project-card]:visible').count()) === 2, 'Filtro Backend muestra 2 proyectos');
+  check((await page.locator('[data-filter-status]').innerText()).trim() === 'Mostrando 2 de 6 proyectos', 'Contador de Backend actualizado');
+  check(
+    (await page.locator('[data-project-card]:visible').allInnerTexts()).some((t) => t.includes('EMSD')),
+    'Filtro Backend incluye EMSD',
+  );
   await page.locator('[data-filter="all"]').click();
   check((await page.locator('[data-project-card]:visible').count()) === 6, 'Filtro Todos restaura 6 proyectos');
 

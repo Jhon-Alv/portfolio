@@ -339,41 +339,6 @@ ol {
   transform: translateY(0);
 }
 
-/* Status pill */
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--ok-border);
-  border-radius: var(--radius-pill);
-  background: var(--ok-bg);
-  color: var(--ok-text);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  line-height: 1.35;
-}
-
-.status-dot {
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 3px var(--ok-ring);
-  animation: status-pulse 2.6s ease-in-out infinite;
-}
-
-@keyframes status-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 3px var(--ok-ring);
-  }
-  50% {
-    box-shadow: 0 0 0 6px var(--ok-ring-soft);
-  }
-}
-
 /* Copy button state */
 .copy-icon {
   display: inline-flex;
@@ -407,7 +372,4 @@ ol {
     transition-duration: 0.01ms !important;
   }
 
-  .status-dot {
-    animation: none;
-  }
 }

@@ -1,7 +1,7 @@
 ---
 title: "Enterprise knowledge copilot"
 tagline: "RAG agent with LangGraph, subagents and MCP to query the internal knowledge of a logistics operation."
-category: ai
+categories: [ai]
 year: "2026"
 role: "Agent design, backend and full-stack integration"
 stack: ["LangGraph", "Qdrant", "Azure AI Foundry", "MCP", "Spring Boot", "React", "Azure"]

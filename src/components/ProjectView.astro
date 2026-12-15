@@ -57,7 +57,11 @@ const noteText = data.anonymized ? tp.confidentialText : tp.corporateText;
     <div class="project-layout">
       <article class="project-main">
         <div class="article-badges">
-          <span class="badge" data-cat={data.category}>{categories[lang][data.category]}</span>
+          {
+            data.categories.map((category) => (
+              <span class="badge" data-cat={category}>{categories[lang][category]}</span>
+            ))
+          }
           {data.confidential && <span class="badge badge--confidential">{confidentialLabel}</span>}
           <span class="badge">{data.year}</span>
         </div>
@@ -88,7 +92,7 @@ const noteText = data.anonymized ? tp.confidentialText : tp.corporateText;
             </div>
             <div>
               <dt>{tp.category}</dt>
-              <dd>{categories[lang][data.category]}</dd>
+              <dd>{data.categories.map((category) => categories[lang][category]).join(' · ')}</dd>
             </div>
           </dl>
 
@@ -143,7 +147,7 @@ const noteText = data.anonymized ? tp.confidentialText : tp.corporateText;
                   <a href={projectPath(lang, slugOf(item))}>
                     <span class="ml-title">{item.data.title}</span>
                     <span class="ml-meta">
-                      {String(item.data.order).padStart(2, '0')} · {categories[lang][item.data.category]}
+                      {String(item.data.order).padStart(2, '0')} · {item.data.categories.map((category) => categories[lang][category]).join(' · ')}
                     </span>
                   </a>
                 </li>

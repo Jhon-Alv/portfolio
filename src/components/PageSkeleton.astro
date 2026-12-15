@@ -1,13 +1,27 @@
 <div class="page-skeleton" data-page-skeleton aria-hidden="true">
-  <div class="container sk-wrap">
-    <div class="sk-top">
+  <div class="sk-header" data-skeleton-header>
+    <div class="container sk-header-inner">
       <span class="sk sk-brand"></span>
-      <span class="sk sk-chip"></span>
+      <div class="sk-nav">
+        <span class="sk sk-nav-item"></span>
+        <span class="sk sk-nav-item"></span>
+        <span class="sk sk-nav-item"></span>
+        <span class="sk sk-nav-item"></span>
+        <span class="sk sk-nav-item"></span>
+        <span class="sk sk-nav-item"></span>
+      </div>
+      <div class="sk-header-actions">
+        <span class="sk sk-control sk-control--theme"></span>
+        <span class="sk sk-control sk-control--lang"></span>
+        <span class="sk sk-control sk-control--palette"></span>
+        <span class="sk sk-control sk-control--github"></span>
+      </div>
     </div>
+  </div>
 
+  <div class="container sk-wrap">
     <div class="sk-hero">
       <div class="sk-copy">
-        <span class="sk sk-pill"></span>
         <span class="sk sk-title"></span>
         <span class="sk sk-title sk-title--short"></span>
         <span class="sk sk-role"></span>
@@ -55,16 +69,16 @@
     pointer-events: none;
   }
 
-  .sk-wrap {
-    padding-top: 14px;
+  .sk-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--header-bg);
   }
 
-  .sk-top {
+  .sk-header-inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    height: 54px;
-    margin-bottom: 22px;
+    gap: 16px;
+    height: var(--header-h);
   }
 
   .sk {
@@ -77,14 +91,73 @@
   }
 
   .sk-brand {
-    width: 190px;
-    height: 22px;
+    flex-shrink: 0;
+    width: 178px;
+    height: 20px;
   }
 
-  .sk-chip {
-    width: 116px;
-    height: 30px;
-    border-radius: 999px;
+  .sk-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline: auto;
+    padding: 6px 0;
+  }
+
+  .sk-nav-item {
+    height: 24px;
+    border-radius: var(--radius-pill);
+  }
+
+  .sk-nav-item:nth-child(1) {
+    width: 56px;
+  }
+
+  .sk-nav-item:nth-child(2) {
+    width: 80px;
+  }
+
+  .sk-nav-item:nth-child(3) {
+    width: 54px;
+  }
+
+  .sk-nav-item:nth-child(4) {
+    width: 70px;
+  }
+
+  .sk-nav-item:nth-child(5) {
+    width: 92px;
+  }
+
+  .sk-nav-item:nth-child(6) {
+    width: 74px;
+  }
+
+  .sk-header-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .sk-control {
+    height: 32px;
+    border-radius: var(--radius-pill);
+  }
+
+  .sk-control--theme,
+  .sk-control--github {
+    width: 32px;
+    border-radius: 50%;
+  }
+
+  .sk-control--lang {
+    width: 54px;
+  }
+
+  .sk-control--palette {
+    width: 62px;
   }
 
   .sk-hero {
@@ -92,20 +165,13 @@
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     gap: clamp(28px, 5vw, 64px);
     align-items: center;
-    padding-top: 12px;
+    padding-top: var(--hero-pad-top);
   }
 
   .sk-copy {
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-
-  .sk-pill {
-    width: 230px;
-    max-width: 80%;
-    height: 30px;
-    border-radius: 999px;
   }
 
   .sk-title {
@@ -200,10 +266,37 @@
   }
 
   @media (max-width: 920px) {
+    .sk-header-inner {
+      gap: 10px;
+    }
+
+    .sk-nav-item:nth-child(1) {
+      width: 50px;
+    }
+
+    .sk-nav-item:nth-child(2) {
+      width: 72px;
+    }
+
+    .sk-nav-item:nth-child(3) {
+      width: 48px;
+    }
+
+    .sk-nav-item:nth-child(4) {
+      width: 62px;
+    }
+
+    .sk-nav-item:nth-child(5) {
+      width: 82px;
+    }
+
+    .sk-nav-item:nth-child(6) {
+      width: 66px;
+    }
+
     .sk-hero {
       grid-template-columns: minmax(0, 1fr);
       gap: 26px;
-      padding-top: 4px;
     }
 
     .sk-photo {
@@ -221,6 +314,39 @@
     }
   }
 
+  @media (max-width: 900px) {
+    .sk-header-inner {
+      flex-wrap: wrap;
+      height: auto;
+      padding: 9px 0 7px;
+      row-gap: 6px;
+      column-gap: 10px;
+    }
+
+    .sk-brand {
+      order: 1;
+      width: 174px;
+      height: 18px;
+    }
+
+    .sk-header-actions {
+      order: 2;
+    }
+
+    .sk-nav {
+      order: 3;
+      flex: 1 0 100%;
+      justify-content: flex-start;
+      margin: 0;
+      overflow: hidden;
+      padding: 5px 0;
+    }
+
+    .sk-nav-item {
+      height: 21px;
+    }
+  }
+
   @media (max-width: 560px) {
     .sk-title {
       height: 40px;
@@ -228,6 +354,31 @@
 
     .sk-cards {
       display: none;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .sk-control--github {
+      display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .sk-brand {
+      width: 150px;
+      height: 17px;
+    }
+
+    .sk-header-actions {
+      gap: 6px;
+    }
+
+    .sk-control--lang {
+      width: 46px;
+    }
+
+    .sk-control--palette {
+      width: 54px;
     }
   }
 

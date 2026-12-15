@@ -1,7 +1,7 @@
 ---
 title: "Sistema Financiero Reactivo"
 tagline: "Microservicios reactivos para gestionar clientes y productos financieros con Spring WebFlux, BFF y MongoDB."
-category: backend
+categories: [backend]
 year: "2025"
 role: "Diseño de microservicios, BFF y seguridad"
 stack: ["Java", "Spring Boot", "Spring WebFlux", "MongoDB", "OAuth2 / Auth0", "Docker", "Swagger"]

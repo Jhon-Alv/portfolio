@@ -43,9 +43,7 @@ const html = `<!doctype html>
   }
   .frame { position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 40px; min-height: 0; }
   .copy { min-width: 0; flex: 1; }
-  .status { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid rgba(166,227,161,.28); border-radius: 999px; background: rgba(166,227,161,.08); color: #c9efc4; font-family: 'JBM', monospace; font-size: 17px; line-height: 1.2; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #a6e3a1; box-shadow: 0 0 0 4px rgba(166,227,161,.16); }
-  h1 { margin-top: 24px; font-family: 'SG', sans-serif; font-weight: 700; font-size: 78px; line-height: 0.97; letter-spacing: -3.2px; color: #f7f8fc; }
+  h1 { font-family: 'SG', sans-serif; font-weight: 700; font-size: 78px; line-height: 0.97; letter-spacing: -3.2px; color: #f7f8fc; }
   .role { margin-top: 20px; font-family: 'JBM', monospace; font-weight: 700; font-size: 29px; line-height: 1.2; letter-spacing: -0.6px; color: #f7f8fc; }
   .focus { margin-top: 9px; font-family: 'JBM', monospace; font-weight: 600; font-size: 23px; line-height: 1.3; color: #f38ba8; }
   .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
@@ -66,7 +64,6 @@ const html = `<!doctype html>
   <div class="bg"></div>
   <div class="frame">
     <div class="copy">
-      <div class="status"><span class="dot"></span>Disponible para nuevas oportunidades</div>
       <h1>Jhon Alvarado<br>Espejo</h1>
       <div class="role">Software Engineer</div>
       <div class="focus">&gt; Backend &amp; DevOps (Cloud)</div>

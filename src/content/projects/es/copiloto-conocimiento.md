@@ -1,7 +1,7 @@
 ---
 title: "Copiloto de conocimiento corporativo"
 tagline: "Agente RAG con LangGraph, subagentes y MCP para consultar el conocimiento interno de una operación logística."
-category: ai
+categories: [ai]
 year: "2026"
 role: "Diseño de agentes, backend e integración full-stack"
 stack: ["LangGraph", "Qdrant", "Azure AI Foundry", "MCP", "Spring Boot", "React", "Azure"]

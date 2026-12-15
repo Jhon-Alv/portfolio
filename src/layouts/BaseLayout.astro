@@ -131,12 +131,25 @@ const t = ui[lang];
         let revealed = false;
         let loaded = document.readyState === 'complete';
         let fontsReady = false;
+        const inertTargets = Array.from(
+          document.querySelectorAll<HTMLElement>('body > header, body > main, body > footer, body > .skip-link'),
+        );
+
+        const setSkeletonVisible = (visible: boolean) => {
+          skeleton.classList.toggle('is-hidden', !visible);
+          document.body.setAttribute('aria-busy', String(visible));
+          inertTargets.forEach((element) => {
+            element.inert = visible;
+          });
+        };
+
+        setSkeletonVisible(true);
 
         const finish = () => {
           if (revealed) return;
           revealed = true;
           const wait = Math.max(0, minVisible - (performance.now() - startedAt));
-          window.setTimeout(() => skeleton.classList.add('is-hidden'), wait);
+          window.setTimeout(() => setSkeletonVisible(false), wait);
         };
 
         const maybeFinish = () => {
@@ -155,6 +168,7 @@ const t = ui[lang];
             });
         } else {
           fontsReady = true;
+          maybeFinish();
         }
 
         if (loaded) {
@@ -177,7 +191,7 @@ const t = ui[lang];
         }, 1400);
 
         window.addEventListener('pageshow', (event) => {
-          if (event.persisted) skeleton.classList.add('is-hidden');
+          if (event.persisted) setSkeletonVisible(false);
         });
 
         document.addEventListener(
@@ -212,7 +226,7 @@ const t = ui[lang];
               return;
             }
 
-            skeleton.classList.remove('is-hidden');
+            window.requestAnimationFrame(() => setSkeletonVisible(true));
           },
           true,
         );

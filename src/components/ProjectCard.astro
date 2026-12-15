@@ -22,14 +22,18 @@ const confidentialLabel = data.anonymized
   : t.projects.corporateBadge;
 ---
 
-<article class="card project-card" data-project-card data-category={data.category}>
+<article class="card project-card" data-project-card data-categories={data.categories.join(' ')}>
   <div class="project-media">
     <ProjectMedia cover={data.cover} />
   </div>
 
   <div class="project-body">
     <div class="project-badges">
-      <span class="badge" data-cat={data.category}>{categories[lang][data.category]}</span>
+      {
+        data.categories.map((category) => (
+          <span class="badge" data-cat={category}>{categories[lang][category]}</span>
+        ))
+      }
       {
         data.confidential && (
           <span class="badge badge--confidential">{confidentialLabel}</span>

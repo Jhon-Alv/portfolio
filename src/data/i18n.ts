@@ -75,7 +75,6 @@ export const ui = {
       photoAlt: 'Retrato profesional de Jhon Alvarado Espejo',
       focus: 'Backend y DevOps (Cloud)',
       bio: 'Ingeniero de Software con foco en backend y cloud. Construyo APIs y microservicios con Java y Spring Boot, y los llevo a producción en Azure y AWS con Docker, Kubernetes, CI/CD y observabilidad. Sumo IA generativa donde aporta valor real: agentes, RAG y MCP.',
-      status: 'Disponible para nuevas oportunidades',
       ctaProjects: 'Ver proyectos',
       ctaContact: 'Contacto',
     },
@@ -99,7 +98,7 @@ export const ui = {
     about: {
       title: 'Sobre mí',
       desc: 'Un poco de contexto sobre cómo trabajo y en qué me enfoco.',
-      p1: 'Soy Jhon, ingeniero de software en Lima, Perú. Me muevo donde el backend se encuentra con la infraestructura: diseño APIs y microservicios, cuido los límites del dominio y me hago cargo de que lo que construyo llegue a producción de forma segura y observable.',
+      p1: 'Soy Jhon, ingeniero de software en Lima, Perú. Me especializo en backend e infraestructura: diseño APIs y microservicios, cuido los límites del dominio y me hago cargo de que lo que construyo llegue a producción de forma segura y observable.',
       p2: 'Trabajo a diario con Java, Spring Boot y arquitectura hexagonal. En cloud uso Azure y AWS con contenedores, CI/CD y monitoreo. También diseño copilotos y agentes con LangGraph, RAG y MCP, porque me gusta que la IA resuelva problemas concretos y no se quede en una demo.',
     },
     experience: {
@@ -212,7 +211,6 @@ export const ui = {
       photoAlt: 'Professional portrait of Jhon Alvarado Espejo',
       focus: 'Backend & DevOps (Cloud)',
       bio: 'Software Engineer focused on backend and cloud. I build APIs and microservices with Java and Spring Boot, and ship them to production on Azure and AWS with Docker, Kubernetes, CI/CD and observability. I add generative AI where it earns its place: agents, RAG and MCP.',
-      status: 'Open to new opportunities',
       ctaProjects: 'View projects',
       ctaContact: 'Contact',
     },
@@ -236,7 +234,7 @@ export const ui = {
     about: {
       title: 'About me',
       desc: 'A little context on how I work and what I focus on.',
-      p1: 'I am Jhon, a software engineer based in Lima, Peru. I work where backend meets infrastructure: I design APIs and microservices, take care of domain boundaries and make sure what I build reaches production safely and with observability.',
+      p1: "I'm Jhon, a software engineer based in Lima, Peru. I specialize in backend and infrastructure: I design APIs and microservices, take care of domain boundaries and make sure what I build reaches production safely and with observability.",
       p2: 'I work daily with Java, Spring Boot and hexagonal architecture. On cloud I use Azure and AWS with containers, CI/CD and monitoring. I also design copilots and agents with LangGraph, RAG and MCP, because I like AI to solve concrete problems rather than stay in a demo.',
     },
     experience: {

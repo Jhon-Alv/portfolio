@@ -1,7 +1,7 @@
 ---
 title: "Drone copilot"
 tagline: "AI copilot for drone operations: FastAPI backend, React interface, YOLO model and Android app built with Jetpack Compose."
-category: ai
+categories: [ai]
 year: "2026"
 role: "React interface and Android app"
 stack: ["FastAPI", "React", "YOLO", "Jetpack Compose"]

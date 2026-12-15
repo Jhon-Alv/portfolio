@@ -1,7 +1,7 @@
 ---
 title: "EMSD — Enterprise backend on Azure"
 tagline: "Java microservices with hexagonal architecture deployed on AKS, with asynchronous messaging, CI/CD and observability."
-category: cloud
+categories: [backend, cloud]
 year: "2025 – 2026"
 role: "Backend development, cloud deployment and observability"
 stack: ["Java", "Spring Boot", "Hexagonal Architecture", "AKS", "Azure Service Bus", "Blob Storage", "Azure DevOps", "Grafana", "Prometheus", "Loki", "Tempo"]

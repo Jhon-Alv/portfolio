@@ -60,12 +60,12 @@ const gotoItems: PaletteItem[] = sectionDefs.map(({ id, icon }) => ({
 
 const projectItems: PaletteItem[] = entries.map((entry) => ({
   title: entry.data.title,
-  sub: categories[lang][entry.data.category],
+  sub: entry.data.categories.map((category) => categories[lang][category]).join(' · '),
   icon: 'folder' as const,
   href: projectPath(lang, entry.id.replace(/^(es|en)\//, '')),
   external: false,
   search: normalize(
-    `${entry.data.title} ${entry.data.tagline} ${entry.data.category} ${categories[lang][entry.data.category]} ${entry.data.stack.join(' ')} ${t.palette.groups.projects}`,
+    `${entry.data.title} ${entry.data.tagline} ${entry.data.categories.join(' ')} ${entry.data.categories.map((category) => categories[lang][category]).join(' ')} ${entry.data.stack.join(' ')} ${t.palette.groups.projects}`,
   ),
 }));
 
