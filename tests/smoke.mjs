@@ -264,9 +264,9 @@ section('Home ES y EN');
   const stageTitles = (await page.locator('#experiencia .stage-card h4').allInnerTexts()).map((t) => t.trim());
   check(
     stageTitles.length === 3 &&
-      stageTitles[0].includes('Copilotos') &&
-      stageTitles[1].includes('ecommerce') &&
-      stageTitles[2].includes('Microservicios'),
+      stageTitles[0].includes('Innovación') &&
+      stageTitles[1].includes('Ecommerce') &&
+      stageTitles[2].includes('EMSD'),
     'DINET con 3 etapas diferenciadas',
     stageTitles.join(' | '),
   );
@@ -275,12 +275,12 @@ section('Home ES y EN');
   check(
     jobCompanies.length === 3 &&
       jobCompanies[0].startsWith('DINET') &&
-      jobCompanies[1].includes('Independiente') &&
+      jobCompanies[1].includes('CSTI') &&
       jobCompanies[2].includes('Majorel'),
     '3 trabajos con cabecera propia en la timeline',
     jobCompanies.join(' | '),
   );
-  check((await page.locator('#experiencia .panel-card').count()) === 2, 'Experiencia independiente y Majorel con panel propio');
+  check((await page.locator('#experiencia .panel-card').count()) === 2, 'Experiencia CSTI y Majorel con panel propio');
 
   const bodyText = await page.locator('body').innerText();
   check(!/jhon@omarchy/i.test(bodyText), 'Sin marca/terminal jhon@omarchy en la interfaz');

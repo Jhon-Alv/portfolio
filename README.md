@@ -11,7 +11,7 @@ Portafolio personal de **Jhon Alvarado Espejo**, Software Engineer (Backend y De
 - **Carga sin saltos:** skeleton overlay con shimmer mientras carga la página y al navegar entre páginas o cambiar de idioma. Las fuentes principales se precargan y el contenido se revela cuando están listas. Sin JS, un `<noscript>` oculta el skeleton.
 - **Tema oscuro y tema claro:** botón sol/luna en la cabecera; la preferencia se guarda en `localStorage` (`theme`) y se aplica antes del primer pintado para evitar parpadeos. Sin preferencia guardada, inicia en oscuro.
 - Diseño suave con foto real en el hero, sin ilustraciones generadas ni bloque de setup.
-- **Experiencia clara:** las 3 etapas de DINET se muestran como tarjetas propias con icono, periodo y tags. Desarrollo Independiente y Majorel tienen cabecera y panel propios en la timeline.
+- **Experiencia clara:** las 3 etapas de DINET se muestran como tarjetas propias con icono, periodo y tags. CSTI Consultora y Majorel tienen cabecera y panel propios en la timeline.
 - **Footer minimalista:** solo copyright, GitHub, LinkedIn y “Volver arriba”. Sin créditos de tecnología ni notas de cookies.
 - **Proyectos con portadas tech tile limpias** (grid 2×2 con logo oficial y su nombre, sin fondos con puntos, sin nombre de proyecto en esquinas, sin textos extra). Las 6 usan tech tile por ahora:
   - RoomioHub (**temporal** hasta capturar el dashboard): Java 21, Spring Boot, Angular, PostgreSQL.

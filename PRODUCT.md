@@ -34,7 +34,7 @@ Portafolio suave y compacto con tema oscuro por defecto y tema claro opcional, p
 ## Capabilities and Constraints
 
 - 6 proyectos destacados con ficha propia y una lista de otros proyectos públicos. Orden: Hero → Proyectos → Stack → Sobre mí → Experiencia → Contacto.
-- **Experiencia:** las 3 etapas de DINET (copilotos de IA, evolución de ecommerce, microservicios y cloud) se muestran como tarjetas diferenciadas con icono, periodo y tags. Desarrollo Independiente y Majorel tienen cabecera y panel propios.
+- **Experiencia:** las 3 etapas de DINET (Área de Innovación Digital, Ecommerce AS-IS y EMSD) se muestran como tarjetas diferenciadas con icono, periodo y tags. CSTI Consultora y Majorel tienen cabecera y panel propios.
 - **Carga:** skeleton overlay al cargar y al navegar entre páginas o cambiar de idioma, con fuentes precargadas para evitar saltos de texto. Fallback sin JS oculta el skeleton.
 - **Portadas:**
   - Las 6 usan portadas limpias 2×2 con logos oficiales y su nombre (sin fondos con puntos, sin nombre de proyecto en esquinas ni textos extra).
