@@ -55,7 +55,6 @@
     z-index: 150;
     overflow: hidden;
     background: var(--bg);
-    background-image: var(--page-bg-image);
     opacity: 1;
     visibility: visible;
     transition:
@@ -85,9 +84,8 @@
     display: block;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: linear-gradient(90deg, var(--surface) 20%, var(--surface-2) 42%, var(--surface) 64%);
-    background-size: 300% 100%;
-    animation: sk-shimmer 1.5s linear infinite;
+    background: var(--surface-2);
+    animation: sk-pulse 1.6s ease-in-out infinite;
   }
 
   .sk-brand {
@@ -247,21 +245,23 @@
 
   .sk-cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 340px));
+    justify-content: center;
+    gap: 14px;
   }
 
   .sk-card {
-    height: 174px;
-    border-radius: 22px;
+    height: 190px;
+    border-radius: 18px;
   }
 
-  @keyframes sk-shimmer {
-    0% {
-      background-position: 100% 0;
-    }
+  @keyframes sk-pulse {
+    0%,
     100% {
-      background-position: -100% 0;
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
     }
   }
 
@@ -305,10 +305,12 @@
       aspect-ratio: 4 / 5;
     }
 
-    .sk-cards {
-      grid-template-columns: minmax(0, 1fr);
+    .sk-card:nth-child(n + 3) {
+      display: none;
     }
+  }
 
+  @media (max-width: 620px) {
     .sk-card:nth-child(n + 2) {
       display: none;
     }

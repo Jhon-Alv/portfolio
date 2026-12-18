@@ -132,12 +132,7 @@ const t = ui[lang];
     bottom: 12px;
     left: 5px;
     width: 1px;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--pink) 45%, transparent),
-      color-mix(in srgb, var(--blue) 20%, transparent) 72%,
-      transparent
-    );
+    background: var(--border-strong);
   }
 
   .job {
@@ -160,7 +155,7 @@ const t = ui[lang];
   .job:first-child .job-dot {
     border-color: var(--pink);
     background: var(--pink);
-    box-shadow: 0 0 0 4px rgba(243, 139, 168, 0.14);
+    box-shadow: 0 0 0 4px var(--surface-3);
   }
 
   .job-head {
@@ -217,7 +212,6 @@ const t = ui[lang];
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
-    box-shadow: var(--shadow-card);
   }
 
   .stage-card {
@@ -251,9 +245,9 @@ const t = ui[lang];
     flex-shrink: 0;
     width: 34px;
     height: 34px;
-    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--surface));
     border-radius: 10px;
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
     color: var(--accent);
   }
 

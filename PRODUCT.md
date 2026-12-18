@@ -50,7 +50,7 @@ Portafolio suave y compacto con tema oscuro por defecto y tema claro opcional, p
 - Nombre: **Jhon Alvarado Espejo**. En la cabecera se muestra solo el nombre completo, sin iniciales ni monograma.
 - Footer minimalista: solo copyright, GitHub, LinkedIn y “Volver arriba”. Sin créditos de tecnología ni notas de cookies visibles.
 - Rol visible: **Software Engineer**; enfoque **Backend y DevOps (Cloud)**, sin puntos ni separadores.
-- Estética: suave y compacta; tema oscuro (`#0f0f18` + rosa `#f38ba8` y pasteles) y tema claro cálido (`#f6f4f1` + rosa profundo `#b0214f`); sin waybar, sin ventanas con rutas, sin wallpaper ilustrado, sin bloque neofetch ni tarjeta del tema.
+- Estética: mate y compacta (colores sólidos, sin degradados ni halos); tema oscuro (`#0f0f18` + rosa `#f38ba8` y pasteles) y tema claro cálido (`#f6f4f1` + rosa profundo `#b0214f`); sin waybar, sin ventanas con rutas, sin wallpaper ilustrado, sin bloque neofetch ni tarjeta del tema.
 - Foto profesional real en el hero y en la imagen Open Graph.
 - Iconos reales de marca en el stack (48 tecnologías) y en las portadas técnicas; tacita de café para Java en lugar del icono de OpenJDK; LangGraph con la marca del pájaro y nodos en lugar del marco de esquinas.
 - Copy sin punto y coma (`;`) en los textos visibles, en español e inglés.

@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
-import TechIcon from './TechIcon.astro';
 import ProjectMedia from './ProjectMedia.astro';
 import { categories, projectPath, ui, type Lang } from '../data/i18n';
 
@@ -15,8 +14,6 @@ const data = project.data;
 const slug = project.id.replace(/^(es|en)\//, '');
 const t = ui[lang];
 const href = projectPath(lang, slug);
-const visibleStack = data.stack.slice(0, 4);
-const extraStack = data.stack.length - visibleStack.length;
 const confidentialLabel = data.anonymized
   ? t.projects.confidentialBadge
   : t.projects.corporateBadge;
@@ -47,18 +44,6 @@ const confidentialLabel = data.anonymized
 
     <p class="project-tagline">{data.tagline}</p>
 
-    <ul class="chips project-stack" aria-label={t.projects.stackAria}>
-      {
-        visibleStack.map((item) => (
-          <li class="chip">
-            <TechIcon name={item} size={14} />
-            {item}
-          </li>
-        ))
-      }
-      {extraStack > 0 && <li class="chip chip--more">+{extraStack}</li>}
-    </ul>
-
     <div class="project-foot">
       <span class="project-link" aria-hidden="true">
         {t.projects.viewProject}
@@ -88,22 +73,41 @@ const confidentialLabel = data.anonymized
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    border-radius: var(--radius-lg);
+    border-radius: 18px;
     transition:
       border-color 0.25s var(--ease-out),
-      box-shadow 0.25s var(--ease-out),
       transform 0.25s var(--ease-out);
   }
 
   .project-card:hover,
   .project-card:focus-within {
     border-color: var(--border-pink);
-    box-shadow: var(--shadow-card-hover);
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
 
   .project-media {
     overflow: hidden;
+  }
+
+  .project-media :global(.pmedia) {
+    aspect-ratio: 16 / 9;
+  }
+
+  .project-media :global(.tc-grid) {
+    gap: 8px;
+    width: min(74%, 280px);
+  }
+
+  .project-media :global(.tc-tile) {
+    gap: 6px;
+    min-height: 72px;
+    padding: 10px 6px 9px;
+    border-radius: 13px;
+  }
+
+  .project-media :global(.tc-tile svg) {
+    width: 22px;
+    height: 22px;
   }
 
   .project-media :global(.pmedia svg),
@@ -122,23 +126,29 @@ const confidentialLabel = data.anonymized
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: 17px 18px 16px;
+    padding: 12px 14px;
   }
 
   .project-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: 5px;
+    margin-bottom: 7px;
+  }
+
+  .project-badges :global(.badge) {
+    padding: 2px 8px;
+    font-size: 0.68rem;
   }
 
   .project-title {
     color: var(--text-strong);
-    font-size: 1.09rem;
+    font-size: 1.04rem;
     font-weight: 700;
     letter-spacing: -0.022em;
-    line-height: 1.28;
+    line-height: 1.25;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   .project-title a::after {
@@ -146,7 +156,7 @@ const confidentialLabel = data.anonymized
     position: absolute;
     inset: 0;
     z-index: 1;
-    border-radius: var(--radius-lg);
+    border-radius: 18px;
   }
 
   .project-title a:focus-visible {
@@ -159,46 +169,33 @@ const confidentialLabel = data.anonymized
   }
 
   .project-tagline {
-    margin-top: 7px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-top: 5px;
     color: var(--muted-2);
-    font-size: 0.875rem;
-    line-height: 1.58;
-  }
-
-  .project-stack {
-    gap: 6px;
-    margin-top: 13px;
-  }
-
-  .project-stack .chip {
-    gap: 5px;
-    padding: 4px 8px 4px 6px;
-    font-size: 0.72rem;
-    border-radius: 8px;
-  }
-
-  .chip--more {
-    padding-inline: 8px !important;
-    border-style: dashed;
-    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
   .project-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     margin-top: auto;
-    padding-top: 16px;
+    padding-top: 10px;
   }
 
   .project-link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     color: var(--pink);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 600;
     transition:
       gap 0.2s var(--ease-out),
@@ -206,7 +203,7 @@ const confidentialLabel = data.anonymized
   }
 
   .project-card:hover .project-link {
-    gap: 9px;
+    gap: 8px;
     color: var(--pink-strong);
   }
 
@@ -216,8 +213,8 @@ const confidentialLabel = data.anonymized
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 31px;
-    height: 31px;
+    width: 29px;
+    height: 29px;
     border: 1px solid var(--border);
     border-radius: 50%;
     color: var(--muted-2);
@@ -225,6 +222,12 @@ const confidentialLabel = data.anonymized
       color 0.18s ease,
       border-color 0.18s ease,
       background-color 0.18s ease;
+  }
+
+  .project-repo::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
   }
 
   .project-repo:hover {

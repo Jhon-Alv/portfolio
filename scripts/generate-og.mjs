@@ -35,33 +35,21 @@ const html = `<!doctype html>
     color: #e6e6e6;
     font-family: 'SG', sans-serif;
   }
-  .bg { position: absolute; inset: 0; pointer-events: none;
-    background:
-      radial-gradient(680px 480px at 86% 2%, rgba(243,139,168,.24), transparent 65%),
-      radial-gradient(560px 420px at 2% 10%, rgba(116,199,236,.14), transparent 65%),
-      radial-gradient(720px 520px at 70% 112%, rgba(203,166,247,.14), transparent 68%);
-  }
   .frame { position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 40px; min-height: 0; }
   .copy { min-width: 0; flex: 1; }
   h1 { font-family: 'SG', sans-serif; font-weight: 700; font-size: 78px; line-height: 0.97; letter-spacing: -3.2px; color: #f7f8fc; }
   .role { margin-top: 20px; font-family: 'JBM', monospace; font-weight: 700; font-size: 29px; line-height: 1.2; letter-spacing: -0.6px; color: #f7f8fc; }
   .focus { margin-top: 9px; font-family: 'JBM', monospace; font-weight: 600; font-size: 23px; line-height: 1.3; color: #f38ba8; }
   .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
-  .chip { padding: 7px 13px; border: 1px solid rgba(186,194,222,.14); border-radius: 10px; background: rgba(255,255,255,.04); font-family: 'SG', sans-serif; font-weight: 500; font-size: 17px; line-height: 1.3; color: #c5cbe0; }
+  .chip { padding: 7px 13px; border: 1px solid #2a2a3d; border-radius: 10px; background: #1b1b2b; font-family: 'SG', sans-serif; font-weight: 500; font-size: 17px; line-height: 1.3; color: #c5cbe0; }
   .visual { position: relative; flex-shrink: 0; width: 340px; display: flex; justify-content: center; }
-  .glow { position: absolute; inset: 6% 0 -4% 6%; background:
-      radial-gradient(closest-side at 62% 36%, rgba(243,139,168,.45), transparent 72%),
-      radial-gradient(closest-side at 22% 82%, rgba(116,199,236,.34), transparent 74%),
-      radial-gradient(closest-side at 88% 86%, rgba(203,166,247,.28), transparent 72%);
-    filter: blur(42px); }
-  .photo { position: relative; z-index: 1; width: 320px; height: 408px; overflow: hidden; border: 1px solid rgba(186,194,222,.26); border-radius: 28px; background: #171724; box-shadow: 0 34px 60px -28px rgba(0,0,0,.95); }
+  .photo { position: relative; z-index: 1; width: 320px; height: 408px; overflow: hidden; border: 1px solid #3b3d50; border-radius: 28px; background: #171724; }
   .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-  .foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(186,194,222,.13); font-family: 'JBM', monospace; font-size: 14px; color: #a6adc8; white-space: nowrap; }
+  .foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 24px; padding-top: 18px; border-top: 1px solid #2a2a3d; font-family: 'JBM', monospace; font-size: 14px; color: #a6adc8; white-space: nowrap; }
   .foot b { color: #f38ba8; font-weight: 600; }
 </style>
 </head>
 <body>
-  <div class="bg"></div>
   <div class="frame">
     <div class="copy">
       <h1>Jhon Alvarado<br>Espejo</h1>
@@ -70,7 +58,6 @@ const html = `<!doctype html>
       <div class="chips">${chips.map((chip) => `<span class="chip">${chip}</span>`).join('')}</div>
     </div>
     <div class="visual">
-      <div class="glow"></div>
       <div class="photo"><img src="data:image/jpeg;base64,${photo}" alt="Jhon Alvarado Espejo" /></div>
     </div>
   </div>

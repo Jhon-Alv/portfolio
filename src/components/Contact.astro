@@ -110,21 +110,8 @@ const rows = [
 
 <style>
   .contact-card {
-    position: relative;
-    overflow: hidden;
     padding: clamp(24px, 3.4vw, 38px);
     border-radius: var(--radius-lg);
-  }
-
-  .contact-card::before {
-    content: '';
-    position: absolute;
-    top: -160px;
-    right: -120px;
-    width: 420px;
-    height: 420px;
-    background: radial-gradient(closest-side, var(--glow-soft), transparent 72%);
-    pointer-events: none;
   }
 
   .contact-grid {
@@ -190,9 +177,9 @@ const rows = [
     justify-content: center;
     width: 30px;
     height: 30px;
-    border: 1px solid color-mix(in srgb, var(--row-accent) 26%, transparent);
+    border: 1px solid color-mix(in srgb, var(--row-accent) 26%, var(--surface));
     border-radius: 9px;
-    background: color-mix(in srgb, var(--row-accent) 9%, transparent);
+    background: color-mix(in srgb, var(--row-accent) 9%, var(--surface));
     color: var(--row-accent);
   }
 

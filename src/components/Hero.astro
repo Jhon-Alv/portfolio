@@ -53,7 +53,6 @@ const t = ui[lang];
     </div>
 
     <div class="hero-visual">
-      <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-photo">
         <Image
           src={profile}
@@ -185,18 +184,6 @@ const t = ui[lang];
     min-width: 0;
   }
 
-  .hero-glow {
-    position: absolute;
-    inset: 8% -4% -2% 8%;
-    z-index: 0;
-    background:
-      radial-gradient(closest-side at 62% 38%, var(--glow-1), transparent 72%),
-      radial-gradient(closest-side at 24% 78%, var(--glow-2), transparent 74%),
-      radial-gradient(closest-side at 86% 84%, var(--glow-3), transparent 72%);
-    filter: blur(46px);
-    pointer-events: none;
-  }
-
   .hero-photo {
     position: relative;
     z-index: 1;
@@ -206,7 +193,6 @@ const t = ui[lang];
     border: 1px solid var(--border-strong);
     border-radius: 26px;
     background: var(--surface);
-    box-shadow: var(--shadow-card);
   }
 
   .hero-photo :global(img) {
@@ -229,10 +215,6 @@ const t = ui[lang];
     .hero-photo {
       width: min(64vw, 280px);
       border-radius: 22px;
-    }
-
-    .hero-glow {
-      inset: 4% 12% -4% 12%;
     }
 
     .hero-bio {
